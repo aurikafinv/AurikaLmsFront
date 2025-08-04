@@ -1,0 +1,16 @@
+const hostname = window.location.hostname;
+
+const CONFIG_MAP = {
+  "localhost": {
+    ENV_LABEL: "local",
+    API_BASE_URL: "http://localhost:8095",
+  },
+
+};
+
+const config = CONFIG_MAP[hostname] || {
+  ENV_LABEL: "local",
+  API_BASE_URL: "http://localhost:8095",
+};
+
+export default config;
