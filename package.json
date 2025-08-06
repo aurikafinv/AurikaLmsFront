@@ -1,5 +1,5 @@
 {
-  "name": "starter-bt5",
+  "name": "PedayLMS",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -51,7 +51,17 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-property-in-object": "7.22.5",
-    "react-scripts": "5.0.1"
+    "assert": "^2.1.0",
+    "browserify-zlib": "^0.2.0",
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.1",
+    "https-browserify": "^1.0.0",
+    "process": "^0.11.10",
+    "react-scripts": "5.0.1",
+    "stream-browserify": "^3.0.0",
+    "stream-http": "^3.2.0",
+    "url": "^0.11.4",
+    "util": "^0.12.5"
   },
   "overrides": {
     "nth-check": "2.1.1"

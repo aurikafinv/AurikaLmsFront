@@ -1,0 +1,7 @@
+.tablestyle {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+}
+.tablestyle td{
+padding:0.5rem 0.25rem !important;
+}

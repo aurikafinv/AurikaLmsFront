@@ -11,7 +11,7 @@
 //   Dropdown,
 //   Button,
 // } from "reactstrap";
-// import { ReactComponent as LogoWhite } from "../assets/images/logos/xtremelogowhite.svg";
+// import { ReactComponent as LogoWhite } from "../assets/images/logos/pedaylogowhite.svg";
 // import user1 from "../assets/images/users/user1.jpg";
 
 // const Header = () => {
@@ -96,7 +96,7 @@ import {
   Dropdown,
   Button,
 } from "reactstrap";
-import { ReactComponent as LogoWhite } from "../assets/images/logos/xtremelogowhite.svg";
+import { ReactComponent as LogoWhite } from "../assets/images/logos/pedaylogowhite.svg";
 import user1 from "../assets/images/users/user1.jpg";
 
 const Header = () => {
@@ -159,11 +159,10 @@ const Header = () => {
           </DropdownToggle>
           <DropdownMenu>
             <DropdownItem header>Info</DropdownItem>
-            <DropdownItem>My Account</DropdownItem>
             <DropdownItem>Edit Profile</DropdownItem>
             <DropdownItem divider />
-            <DropdownItem>My Balance</DropdownItem>
-            <DropdownItem>Inbox</DropdownItem>
+            <DropdownItem onClick={() => navigate("/Privilege")}>Privilege</DropdownItem>
+            <DropdownItem onClick={() => navigate("/employeeform")}>Add Employee</DropdownItem>
             <DropdownItem onClick={handleLogout}>Logout</DropdownItem>
           </DropdownMenu>
         </Dropdown>

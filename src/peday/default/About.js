@@ -91,7 +91,7 @@ const About = () => {
         <Card>
           <CardTitle tag="h6" className="border-bottom p-3 mb-0">
             <i className="bi bi-bell me-2"> </i>
-            About Xtreme React
+            About peday React
           </CardTitle>
 
 
@@ -101,7 +101,7 @@ const About = () => {
             <Col lg="8">
               <div className="mt-5">
                 <ComponentCard
-                  title="Xtreme React Admin Pro Version"
+                  title="peday React Admin Pro Version"
                   subtitle={
                     <h5>
                       5 premium and highly customizable demo variations included in the package, with React
@@ -109,15 +109,15 @@ const About = () => {
                     </h5>
                   }
                 >
-                  {/* <Image src='https://www.wrappixel.com/wp-content/uploads/edd/2020/04/xtreme-react-admin-template-y.jpg' alt='pro version image' className='mt-2'/> */}
-                  {/* <img src='https://www.wrappixel.com/wp-content/uploads/edd/2020/04/xtreme-react-admin-template-y.jpg' alt='pro version image' className='mt-2' /> */}
+                  {/* <Image src='https://www.wrappixel.com/wp-content/uploads/edd/2020/04/peday-react-admin-template-y.jpg' alt='pro version image' className='mt-2'/> */}
+                  {/* <img src='https://www.wrappixel.com/wp-content/uploads/edd/2020/04/peday-react-admin-template-y.jpg' alt='pro version image' className='mt-2' /> */}
 
-                  <img src={`https://www.wrappixel.com/wp-content/uploads/edd/2020/04/xtreme-react-admin-template-y.jpg`} alt="pro version" className="w-100"/>
+                  <img src={`https://www.wrappixel.com/wp-content/uploads/edd/2020/04/peday-react-admin-template-y.jpg`} alt="pro version" className="w-100"/>
 
                   <div className="mt-3">
                     <Button
                       color="primary"
-                      href="https://www.wrappixel.com/templates/xtreme-react-redux-admin/?ref=33"
+                      href="https://www.wrappixel.com/templates/peday-react-redux-admin/?ref=33"
                       target="_blank"
                     >
                       Check Pro Version

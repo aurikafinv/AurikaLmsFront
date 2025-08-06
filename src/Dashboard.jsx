@@ -3,11 +3,11 @@ import SalesChart from "components/dashboard/SalesChart";
 import Feeds from "components/dashboard/Feeds";
 import ProjectTables from "components/dashboard/ProjectTable";
 import TopCards from "components/dashboard/TopCards";
-import Blog from "../components/dashboard/Blog";
-import bg1 from "../assets/images/bg/bg1.jpg";
-import bg2 from "../assets/images/bg/bg2.jpg";
-import bg3 from "../assets/images/bg/bg3.jpg";
-import bg4 from "../assets/images/bg/bg4.jpg";
+import Blog from "components/dashboard/Blog";
+import bg1 from "assets/images/bg/bg1.jpg";
+import bg2 from "assets/images/bg/bg2.jpg";
+import bg3 from "assets/images/bg/bg3.jpg";
+import bg4 from "assets/images/bg/bg4.jpg";
 
 const BlogData = [
   {
@@ -44,7 +44,7 @@ const BlogData = [
   },
 ];
 
-const Starter = () => {
+const Dashboard = () => {
   return (
     <div>
       {/***Top Cards***/}
@@ -53,8 +53,8 @@ const Starter = () => {
           <TopCards
             bg="bg-light-success text-success"
             title="Profit"
-            subtitle="Yearly Earning"
-            earning="$21k"
+            subtitle="Active Customer"
+            earning="2100"
             icon="bi bi-wallet"
           />
         </Col>
@@ -62,8 +62,8 @@ const Starter = () => {
           <TopCards
             bg="bg-light-danger text-danger"
             title="Refunds"
-            subtitle="Refund given"
-            earning="$1k"
+            subtitle="Active Loan"
+            earning="1000"
             icon="bi bi-coin"
           />
         </Col>
@@ -71,7 +71,7 @@ const Starter = () => {
           <TopCards
             bg="bg-light-warning text-warning"
             title="New Project"
-            subtitle="Yearly Project"
+            subtitle="Reject Cusomter"
             earning="456"
             icon="bi bi-basket3"
           />
@@ -80,7 +80,7 @@ const Starter = () => {
           <TopCards
             bg="bg-light-info text-into"
             title="Sales"
-            subtitle="Weekly Sales"
+            subtitle="Today Customer"
             earning="210"
             icon="bi bi-bag"
           />
@@ -119,4 +119,4 @@ const Starter = () => {
   );
 };
 
-export default Starter;
+export default Dashboard;
