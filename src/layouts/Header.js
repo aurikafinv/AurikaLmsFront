@@ -112,7 +112,7 @@ const Header = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token"); // or sessionStorage.removeItem("token");
+    localStorage.removeItem("authToken"); // or sessionStorage.removeItem("token");
     navigate("/login");
   };
 
