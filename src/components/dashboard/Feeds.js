@@ -6,45 +6,44 @@ import {
   ListGroup,
   CardSubtitle,
   ListGroupItem,
-  Button,
 } from "reactstrap";
 
 const FeedData = [
   {
-    title: "Cras justo odio",
-    icon: "bi bi-bell",
-    color: "primary",
-    date: "6 minute ago",
+    name: "Rahul Sharma",
+    amount: 12500,
+    overdueDate: "2025-08-01",
+    dpd: 10,
   },
   {
-    title: "New user registered.",
-    icon: "bi bi-person",
-    color: "info",
-    date: "6 minute ago",
+    name: "Anjali Verma",
+    amount: 7800,
+    overdueDate: "2025-08-03",
+    dpd: 7,
   },
   {
-    title: "Server #1 overloaded.",
-    icon: "bi bi-hdd",
-    color: "danger",
-    date: "6 minute ago",
+    name: "Amit Singh",
+    amount: 23000,
+    overdueDate: "2025-07-28",
+    dpd: 15,
   },
   {
-    title: "New order received.",
-    icon: "bi bi-bag-check",
-    color: "success",
-    date: "6 minute ago",
+    name: "Prabhat Singh",
+    amount: 3000,
+    overdueDate: "2025-07-28",
+    dpd: 32,
   },
   {
-    title: "Cras justo odio",
-    icon: "bi bi-bell",
-    color: "dark",
-    date: "6 minute ago",
+    name: "Yashoa Singh",
+    amount: 300,
+    overdueDate: "2025-07-28",
+    dpd: 2,
   },
   {
-    title: "Server #1 overloaded.",
-    icon: "bi bi-hdd",
-    color: "warning",
-    date: "6 minute ago",
+    name: "Puja Singh",
+    amount: 8000,
+    overdueDate: "2025-07-28",
+    dpd: 3,
   },
 ];
 
@@ -52,30 +51,22 @@ const Feeds = () => {
   return (
     <Card>
       <CardBody>
-        <CardTitle tag="h5">Feeds</CardTitle>
-        <CardSubtitle className="mb-2 text-muted" tag="h6">
-          Widget you can use
+        <CardTitle tag="h5">Overdue</CardTitle>
+        <CardSubtitle className="mb-1 text-muted" tag="h6">
+          Overdue Customers
         </CardSubtitle>
-        <ListGroup flush className="mt-4">
+        <ListGroup flush className="mt-1">
           {FeedData.map((feed, index) => (
             <ListGroupItem
               key={index}
-              action
-              href="/"
-              tag="a"
-              className="d-flex align-items-center p-3 border-0"
+              className=" border-0 d-flex flex-column"
             >
-              <Button
-                className="rounded-circle me-3"
-                size="sm"
-                color={feed.color}
-              >
-                <i className={feed.icon}></i>
-              </Button>
-              {feed.title}
-              <small className="ms-auto text-muted text-small">
-                {feed.date}
-              </small>
+              <div className="fw-bold mb-1">{feed.name}</div>
+              <div className="text-muted small">
+                Amt:₹{feed.amount.toLocaleString()} &nbsp;|&nbsp;
+                Due: {feed.overdueDate} &nbsp;|&nbsp;
+                DPD: {feed.dpd} days
+              </div>
             </ListGroupItem>
           ))}
         </ListGroup>
