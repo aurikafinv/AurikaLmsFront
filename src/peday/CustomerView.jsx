@@ -1,272 +1,402 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import axiosInstance from '../request';
+import { URL } from '../api';
+import { ToastContainer, toast } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
 
+const occupationLabels = {
+  1: 'Salaried',
+  2: 'Self Employed',
+  3: 'Business Owner',
+  4: 'Freelancer',
+  5: 'Professional',
+};
+
+const genderOptions = {
+  1: 'Male',
+  2: 'Female',
+  3: 'Other',
+};
+
+const maritalStatusOptions = {
+  1: 'Married',
+  2: 'Unmarried',
+};
+
+const useQuery = () => new URLSearchParams(useLocation().search);
 const CustomerView = () => {
-    const location = useLocation();
-    const queryParams = new URLSearchParams(location.search);
-    const customerId = queryParams.get("CustomerId");
+ const query = useQuery();
+  const customer_id = query.get("customer_id");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [editSection, setEditSection] = useState(null);
+  const [editableData, setEditableData] = useState({});
 
-    const [customer, setCustomer] = useState(null);
-    const [isEditing, setIsEditing] = useState(false);
-    const [showModal, setShowModal] = useState(false);
-    const [selectedDoc, setSelectedDoc] = useState(null);
+   // Make sure toast library is installed and configured
 
-    useEffect(() => {
-        const dummy = {
-            id: customerId,
-            name: 'Rahul Verma',
-            fatherName: 'Suresh Verma',
-            email: 'rahul.verma@gmail.com',
-            mobile: '9876543210',
-            dob: '1990-01-15',
-            gender: 'Male',
-            address: '123 MG Road, Delhi',
-            kycStatus: 'Verified',
-            profession: 'Software Engineer',
-            company: 'TCS',
-            companyPhone: '011-12345678',
-            companyAddress: 'Plot 45, Sector 18, Gurgaon',
-            income: 85000,
-            accountNo: 'XXXXXX8901',
-            ifsc: 'SBIN0001234',
-            bankName: 'State Bank of India',
-            referenceName: 'Amit Singh',
-            referenceContact: '9998887770',
-            documents: [
-                { name: 'Aadhar Card', link: '/docs/aadhar.pdf' },
-                { name: 'PAN Card', link: '/docs/pan.pdf' },
-                { name: 'Selfie', link: '/docs/selfie.jpg' },
-                { name: 'Loan Agreement', link: '/docs/agreement.pdf' }
-            ],
-            loans: [
-                { loanId: 101, type: 'Personal', amount: 200000, date: '2023-06-10', status: 'Closed' },
-                { loanId: 202, type: 'Business', amount: 500000, date: '2024-02-05', status: 'Active' }
-            ],
-        };
-        setCustomer(dummy);
-    }, [customerId]);
-
-    const handleChange = (e) => {
-        setCustomer({
-            ...customer,
-            [e.target.name]: e.target.value,
+const handleSave = async () => {
+  try {
+    let res;
+    switch (editSection) {
+      case 'personal':
+        res = await axiosInstance.post(URL.UPDATE_CUSTOMER_DETAILS, {
+          customer_id,
+          ...editableData,
         });
+        toast.success('Personal details updated');
+        break;
+
+      case 'employment':
+        res = await axiosInstance.put(URL.UPDATE_EMPLOYMENT_DETAILS, {
+          customer_id,
+          ...editableData,
+        });
+        toast.success('Professional details updated');
+        break;
+
+      case 'reference':
+        res = await axiosInstance.post(URL.UPDATE_REFERENCE_DETAILS, {
+          customer_id,
+          ...editableData,
+        });
+        toast.success('Reference details updated');
+        break;
+
+      case 'Current':
+      case 'Permanent':
+        res = await axiosInstance.post(URL.UPDATE_ADDRESS_DETAILS, {
+          customer_id,
+          address_type: editSection,
+          ...editableData,
+        });
+        toast.success(`${editSection} address updated`);
+        break;
+
+      case 'bank':
+        res = await axiosInstance.post(URL.UPDATE_BANK_DETAILS, {
+          customer_id,
+          ...editableData,
+        });
+        toast.success('Bank details updated');
+        break;
+
+      default:
+        return;
+    }
+
+    // After successful update, reload latest data
+    const fresh = await axiosInstance.get(URL.FULL_DETAILS, {
+      params: { customer_id },
+    });
+    setData(fresh.data);
+    setEditSection(null);
+  } catch (err) {
+    console.error(err);
+    toast.error('Failed to update');
+  }
+};
+
+
+  useEffect(() => {
+    const fetchDetails = async () => {
+      try {
+        const res = await axiosInstance.get(URL.FULL_DETAILS, {
+          params: { customer_id },
+        });
+        setData(res.data);
+      } catch (err) {
+        console.error('Failed to load details', err);
+      } finally {
+        setLoading(false);
+      }
     };
+    fetchDetails();
+  }, [customer_id]);
 
-    const handleSave = () => {
-        alert('Customer details saved successfully!');
-        setIsEditing(false);
-    };
+  if (loading) return <div className="container mt-4">Loading...</div>;
+  if (!data) return <div className="container mt-4 text-danger">No data found</div>;
 
-    const openDocModal = (doc) => {
-        setSelectedDoc(doc);
-        setShowModal(true);
-    };
+  const { customerDetails, referenceList, employmentDetails, loanList, addressList, bankdetails } = data;
 
-    const closeModal = () => {
-        setShowModal(false);
-        setSelectedDoc(null);
-    };
+  const isEditing = (section) => editSection === section;
 
-    if (!customer) return <div className="text-center mt-5">Loading...</div>;
+  const handleChange = (field, value) => {
+    setEditableData({ ...editableData, [field]: value });
+  };
 
-    return (
-        <div className="container mt-4">
-            <div className="d-flex justify-content-between mb-3">
-                <h3>Customer Profile</h3>
-                <button className={`btn ${isEditing ? 'btn-success' : 'btn-warning'}`} onClick={() => isEditing ? handleSave() : setIsEditing(true)}>
-                    {isEditing ? 'Save' : 'Edit'}
-                </button>
+  return (
+    <div className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center">
+        <h3>Customer Profile</h3>
+      </div>
+
+      Personal Details
+      <div className="card mt-3">
+        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <span>Personal Details</span>
+          {!isEditing('personal') ? (
+            <button className="btn btn-sm btn-warning" onClick={() => {
+              setEditSection('personal');
+              setEditableData({ ...customerDetails });
+            }}>Edit</button>
+          ) : (
+            <div>
+              <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+
+              <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
             </div>
-
-            {/* Personal Details */}
-            <div className="card mb-4">
-                <div className="card-header bg-dark text-white">Personal Details</div>
-                <div className="card-body row g-3">
-                    <div className="col-md-6">
-                        <label>Name</label>
-                        <input name="name" className="form-control" disabled={!isEditing} value={customer.name} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Father's Name</label>
-                        <input name="fatherName" className="form-control" disabled={!isEditing} value={customer.fatherName} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Email</label>
-                        <input name="email" className="form-control" disabled={!isEditing} value={customer.email} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Mobile</label>
-                        <input name="mobile" className="form-control" disabled={!isEditing} value={customer.mobile} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>DOB</label>
-                        <input name="dob" className="form-control" disabled={!isEditing} value={customer.dob} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Gender</label>
-                        <select name="gender" className="form-select" disabled={!isEditing} value={customer.gender} onChange={handleChange}>
-                            <option>Male</option>
-                            <option>Female</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-                    <div className="col-md-6">
-                        <label>KYC Status</label>
-                        <select name="kycStatus" className="form-select" disabled={!isEditing} value={customer.kycStatus} onChange={handleChange}>
-                            <option>Verified</option>
-                            <option>Pending</option>
-                        </select>
-                    </div>
-                    <div className="col-md-12">
-                        <label>Address</label>
-                        <input name="address" className="form-control" disabled={!isEditing} value={customer.address} onChange={handleChange} />
-                    </div>
-                </div>
-            </div>
-
-            {/* Professional Details */}
-            <div className="card mb-4">
-                <div className="card-header bg-primary text-white">Professional Details</div>
-                <div className="card-body row g-3">
-                    <div className="col-md-6">
-                        <label>Profession</label>
-                        <input name="profession" className="form-control" disabled={!isEditing} value={customer.profession} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Company</label>
-                        <input name="company" className="form-control" disabled={!isEditing} value={customer.company} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Company Phone</label>
-                        <input name="companyPhone" className="form-control" disabled={!isEditing} value={customer.companyPhone} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Company Address</label>
-                        <input name="companyAddress" className="form-control" disabled={!isEditing} value={customer.companyAddress} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Income</label>
-                        <input name="income" className="form-control" disabled={!isEditing} value={customer.income} onChange={handleChange} />
-                    </div>
-                </div>
-            </div>
-
-            {/* Banking Details */}
-            <div className="card mb-4">
-                <div className="card-header bg-success text-white">Banking Details</div>
-                <div className="card-body row g-3">
-                    <div className="col-md-6">
-                        <label>Bank Name</label>
-                        <input name="bankName" className="form-control" disabled={!isEditing} value={customer.bankName} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Account No</label>
-                        <input name="accountNo" className="form-control" disabled={!isEditing} value={customer.accountNo} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>IFSC Code</label>
-                        <input name="ifsc" className="form-control" disabled={!isEditing} value={customer.ifsc} onChange={handleChange} />
-                    </div>
-                </div>
-            </div>
-
-            {/* Reference Details */}
-            <div className="card mb-4">
-                <div className="card-header bg-warning">Reference Details</div>
-                <div className="card-body row g-3">
-                    <div className="col-md-6">
-                        <label>Reference Name</label>
-                        <input name="referenceName" className="form-control" disabled={!isEditing} value={customer.referenceName} onChange={handleChange} />
-                    </div>
-                    <div className="col-md-6">
-                        <label>Reference Contact</label>
-                        <input name="referenceContact" className="form-control" disabled={!isEditing} value={customer.referenceContact} onChange={handleChange} />
-                    </div>
-                </div>
-            </div>
-
-            {/* Loan History */}
-            <div className="card mb-4">
-                <div className="card-header bg-info text-white">Loan History</div>
-                <div className="card-body table-responsive">
-                    <table className="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Loan ID</th>
-                                <th>Type</th>
-                                <th>Amount</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>View</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {customer.loans.map((loan) => (
-                                <tr key={loan.loanId}>
-                                    <td>{loan.loanId}</td>
-                                    <td>{loan.type}</td>
-                                    <td>₹{loan.amount.toLocaleString()}</td>
-                                    <td>{loan.date}</td>
-                                    <td>
-                                        <span className={`badge ${loan.status === 'Active' ? 'bg-success' : 'bg-secondary'}`}>{loan.status}</span>
-                                    </td>
-                                    <td>
-                                        <button
-                                            className="btn btn-sm btn-primary"
-                                            onClick={() => window.location.href = `#/LoanView?loanId=${loan.loanId}`}>
-                                            View Loan
-                                        </button>
-
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Uploaded Documents */}
-            <div className="card mb-5">
-                <div className="card-header bg-secondary text-white">Uploaded Documents</div>
-                <div className="card-body">
-                    <ul className="list-group">
-                        {customer.documents.map((doc, index) => (
-                            <li key={index} className="list-group-item d-flex justify-content-between align-items-center">
-                                {doc.name}
-                                <button className="btn btn-sm btn-outline-primary" onClick={() => openDocModal(doc)}>
-                                    View
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
-
-            {/* Modal for Document View */}
-            {showModal && selectedDoc && (
-                <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                    <div className="modal-dialog modal-lg">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">{selectedDoc.name}</h5>
-                                <button type="button" className="btn-close" onClick={closeModal}></button>
-                            </div>
-                            <div className="modal-body" style={{ height: '500px' }}>
-                                <iframe
-                                    src={selectedDoc.link}
-                                    title={selectedDoc.name}
-                                    width="100%"
-                                    height="100%"
-                                    frameBorder="0"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+          )}
         </div>
-    );
+        <div className="card-body row">
+          {[
+            ['full_name', 'Name'],
+            ['father_name', "Father's Name"],
+            ['phone_number', 'Mobile'],
+            ['marital_status', 'Marital Status'],
+            ['spouse_name', 'Spouse Name'],
+            ['dob', 'DOB'],
+            ['gender', 'Gender'],
+          ].map(([key, label]) => (
+            <div className="col-md-6 mb-2" key={key}>
+              <label>{label}</label>
+              <input
+                className="form-control"
+                value={isEditing('personal') ? editableData[key] : customerDetails[key]}
+                disabled={!isEditing('personal')}
+                onChange={(e) => handleChange(key, e.target.value)}
+              />
+            </div>
+          ))}
+          <div className="col-md-6 mb-2">
+            <label>Occupation</label>
+            <input
+              className="form-control"
+              value={occupationLabels[isEditing('personal') ? editableData.occupation : customerDetails.occupation]}
+              disabled
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Address Section */}
+      {addressList && addressList.length > 0 && (
+        <>
+          {['Current', 'Permanent'].map((type) => {
+            const address = addressList.find(a => a.address_type === type);
+            return address ? (
+              <div key={type} className="card mt-3">
+                <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                  <span>{type} Address</span>
+                  {!isEditing(type) ? (
+                    <button className="btn btn-sm btn-warning" onClick={() => {
+                      setEditSection(type);
+                      setEditableData({ ...address });
+                    }}>Edit</button>
+                  ) : (
+                    <div>
+                       <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+                      <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+                    </div>
+                  )}
+                </div>
+                <div className="card-body row">
+                  {[
+                    ['full_address', 'Address'],
+                    ['land_mark', 'Landmark'],
+                    ['city', 'City'],
+                    ['state', 'State'],
+                    ['pin_code', 'Pincode'],
+                  ].map(([key, label]) => (
+                    <div className="col-md-6 mb-2" key={key}>
+                      <label>{label}</label>
+                      <input
+                        className="form-control"
+                        value={isEditing(type) ? editableData[key] : address[key]}
+                        disabled={!isEditing(type)}
+                        onChange={(e) => handleChange(key, e.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null;
+          })}
+        </>
+      )}
+
+      {/* Professional Details */}
+      {employmentDetails && (
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Professional Details</span>
+            {!isEditing('employment') ? (
+              <button className="btn btn-sm btn-warning" onClick={() => {
+                setEditSection('employment');
+                setEditableData({ ...employmentDetails });
+              }}>Edit</button>
+            ) : (
+              <div>
+                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+              </div>
+            )}
+          </div>
+          <div className="card-body row">
+            {[
+              ['company_name', 'Company'],
+              ['hr_contact_number', 'Company Phone'],
+              ['monthly_income', 'Income'],
+              ['company_address', 'Company Address'],
+              ['office_landmark', 'Landmark'],
+              ['office_city_name', 'City'],
+              ['office_state_name', 'State'],
+              ['office_pin_code', 'Pincode'],
+            ].map(([key, label]) => (
+              <div className="col-md-6 mb-2" key={key}>
+                <label>{label}</label>
+                <input
+                  className="form-control"
+                  value={
+                    key === 'monthly_income'
+                      ? `₹${(isEditing('employment') ? editableData[key] : employmentDetails[key]).toLocaleString()}`
+                      : isEditing('employment')
+                      ? editableData[key]
+                      : employmentDetails[key]
+                  }
+                  disabled={!isEditing('employment')}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Reference Details */}
+      {referenceList?.length > 0 && (
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Reference Details</span>
+            {!isEditing('reference') ? (
+              <button className="btn btn-sm btn-warning" onClick={() => {
+                setEditSection('reference');
+                setEditableData({ ...referenceList[0] }); // handle first for now
+              }}>Edit</button>
+            ) : (
+              <div>
+                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+              </div>
+            )}
+          </div>
+          <div className="card-body row">
+            {referenceList.map((ref, idx) => (
+              <React.Fragment key={idx}>
+                {[
+                  ['reference_type_name', 'Reference Type'],
+                  ['full_name', 'Name'],
+                  ['phone_number', 'Phone Number'],
+                ].map(([key, label]) => (
+                  <div className="col-md-4 mb-2" key={key + idx}>
+                    <label>{label}</label>
+                    <input
+                      className="form-control"
+                      value={isEditing('reference') ? editableData[key] : ref[key]}
+                      disabled={!isEditing('reference')}
+                      onChange={(e) => handleChange(key, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Loan History (Static) */}
+      {loanList && (
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white">Loan History</div>
+          <div className="card-body table-responsive">
+            <table className="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Loan ID</th>
+                  <th>Amount</th>
+                  <th>Disbursed Date</th>
+                  <th>ROI</th>
+                  <th>Tenure</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{loanList.loan_id}</td>
+                  <td>₹{loanList.loan_amount.toLocaleString()}</td>
+                  <td>{loanList.disbursed_date}</td>
+                  <td>{loanList.roi}%</td>
+                  <td>{loanList.tenure} months</td>
+                  <td>
+                    <span className={`badge ${loanList.status_name === 'Active' ? 'bg-success' : 'bg-secondary'}`}>
+                      {loanList.status_name}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Bank Details (Static for now) */}
+      <div className="card mt-3">
+        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Bank Details</span>
+            {!isEditing('Bank') ? (
+              <button className="btn btn-sm btn-warning" onClick={() => {
+                setEditSection('Bank');
+                setEditableData({ ...bankdetails });
+              }}>Edit</button>
+            ) : (
+              <div>
+                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+              </div>
+            )}
+          </div>
+        <div className="card-body row">
+          <div className="col-md-6 mb-2">
+            <label>Account No.</label>
+            <input className="form-control" value={"123456789"} disabled />
+          </div>
+          <div className="col-md-6 mb-2">
+            <label>IFSC Code</label>
+            <input className="form-control" value={"BARBOJASPUR"} disabled />
+          </div>
+          <div className="col-md-6 mb-2">
+            <label>Bank Name</label>
+            <input className="form-control" value={"Bank of baroda"} disabled />
+          </div>
+        </div>
+      </div>
+
+      {/* Uploaded Documents */}
+      <div className="card mt-3 mb-5">
+        <div className="card-header bg-dark text-white">Uploaded Documents</div>
+        <div className="card-body">
+          <ul className="list-group">
+            <li className="list-group-item">
+              Aadhar Card <button className="btn btn-sm btn-outline-primary float-end">View</button>
+            </li>
+            <li className="list-group-item">
+              PAN Card <button className="btn btn-sm btn-outline-primary float-end">View</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default CustomerView;

@@ -62,7 +62,7 @@ const Sidebar = () => {
   let location = useLocation();
 
   return (
-    <div className="p-3">
+    <div className="p-3 sidebarfixed">
       <div className="d-flex align-items-center">
         <Logo />
         <span className="ms-auto d-lg-none">

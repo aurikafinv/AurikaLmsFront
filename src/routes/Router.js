@@ -8,6 +8,7 @@ import DisbursementList from "peday/DisbursementList.jsx";
 import DisbursementView from "peday/DisbursementView.jsx";
 import EmployeeForm from "peday/EmployeeForm.jsx";
 import EmployeeList from "peday/EmployeeList.jsx";
+import EmployeeView from "peday/EmployeeView.jsx";
 import LoanList from "peday/LoanList.jsx";
 import LoanView from "peday/LonaView.jsx";
 import OverdueList from "peday/OverdueList.jsx";
@@ -37,6 +38,7 @@ const ThemeRoutes = [
       { path: "/CustomerList", exact: true, element: <CustomerList /> },
       { path: "/LoanList", exact: true, element: <LoanList /> },
       { path: "/CollectionList", exact: true, element: <CollectionList /> },
+      { path: "/EmployeeView", exact: true, element: <EmployeeView /> },
       { path: "/DisbursementList", exact: true, element: <DisbursementList /> },
       { path: "/EmployeeList", exact: true, element: <EmployeeList /> },
       { path: "/CreditUnderwriting", exact: true, element: <CreditUnderwriting /> },

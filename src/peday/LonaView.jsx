@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import axiosInstance from "../request";
+import { URL } from "../api";
 
 const LoanView = () => {
   const location = useLocation();
@@ -11,39 +13,57 @@ const LoanView = () => {
   };
 
   const loanId = getLoanId();
-
   const [loan, setLoan] = useState(null);
   const [emiList, setEmiList] = useState([]);
 
   useEffect(() => {
     if (loanId) {
       fetchLoanDetails(loanId);
-      fetchEmiSchedule(loanId);
     }
   }, [loanId]);
 
-  const fetchLoanDetails = () => {
-    const dummyLoan = {
-      partnerLoanId: loanId,
-      loanAmount: 500000,
-      rateOfInterest: 12,
-      tenure: 24,
-      status: "Active",
-      loanDate: "2025-08-01",
-    };
-    setLoan(dummyLoan);
+  const fetchLoanDetails = async (loanId) => {
+    try {
+      const res = await axiosInstance.get(`${URL.LOAN_LIST}?loanId=${loanId}`);
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        const loanData = res.data[0];
+        setLoan({
+          partnerLoanId: loanData.loan_id,
+          loanAmount: loanData.loan_amount,
+          rateOfInterest: loanData.roi,
+          tenure: loanData.tenure,
+          status: loanData.status_name,
+          loanDate: loanData.disbursed_date?.slice(0, 10),
+          customerId: loanData.customer_id,
+        });
+
+        fetchEmiSchedule(loanData.customer_id);
+      }
+    } catch (error) {
+      console.error("Failed to fetch loan details:", error);
+    }
   };
 
-  const fetchEmiSchedule = () => {
-    const dummyEmis = Array.from({ length: 12 }, (_, i) => ({
-      installmentNo: i + 1,
-      dueDate: `2025-${String((i % 12) + 1).padStart(2, "0")}-10`,
-      emiAmount: 23500,
-      principalComponent: 20000,
-      interestComponent: 3500,
-      status: i < 5 ? "Paid" : "Pending",
-    }));
-    setEmiList(dummyEmis);
+  const fetchEmiSchedule = async (customerId) => {
+    try {
+      const res = await axiosInstance.get(
+        `${URL.GET_ALL_EMI}?customerId=${customerId}`
+      );
+      if (Array.isArray(res.data)) {
+        const emis = res.data.map((emi) => ({
+          installmentNo: emi.emi_number,
+          dueDate: (emi.emi_date.startsWith("0025") ? "2025" + emi.emi_date.slice(4) : emi.emi_date),
+          emiAmount: emi.outstanding_amount,
+          principalComponent: emi.outstanding_principal,
+          interestComponent: emi.outstanding_interest,
+          status: emi.emi_status,
+        }));
+        setEmiList(emis);
+      }
+    } catch (error) {
+      console.error("Failed to fetch EMI schedule:", error);
+      setEmiList([]);
+    }
   };
 
   if (!loan) return <div className="text-center mt-5">Loading loan details...</div>;
@@ -54,9 +74,7 @@ const LoanView = () => {
 
       {/* Loan Info Card */}
       <div className="card mb-4 shadow-sm">
-        <div className="card-header bg-dark text-white">
-          Loan Summary
-        </div>
+        <div className="card-header bg-dark text-white">Loan Summary</div>
         <div className="card-body row g-3">
           <div className="col-md-6">
             <label><strong>Loan ID</strong></label>
@@ -108,28 +126,32 @@ const LoanView = () => {
               </tr>
             </thead>
             <tbody>
-              {emiList.map((emi, index) => (
-                <tr key={index} className="text-center">
-                  <td>{emi.installmentNo}</td>
-                  <td>{emi.dueDate}</td>
-                  <td>₹{emi.emiAmount.toLocaleString()}</td>
-                  <td>₹{emi.principalComponent.toLocaleString()}</td>
-                  <td>₹{emi.interestComponent.toLocaleString()}</td>
-                  <td>
-                    <span
-                      className={`badge rounded-pill px-3 py-2 
-                        ${emi.status === "Paid" ? "bg-success" : "bg-warning text-dark"}`}
-                    >
-                      {emi.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {emiList.length === 0 && (
+              {emiList.length > 0 ? (
+                emiList.map((emi, index) => (
+                  <tr key={index} className="text-center">
+                    <td>{emi.installmentNo}</td>
+                    <td>{emi.dueDate}</td>
+                    <td>₹{emi.emiAmount.toLocaleString()}</td>
+                    <td>₹{emi.principalComponent.toLocaleString()}</td>
+                    <td>₹{emi.interestComponent.toLocaleString()}</td>
+                    <td>
+                      <span
+                        className={`badge rounded-pill px-3 py-2 ${
+                          emi.status === "Paid"
+                            ? "bg-success"
+                            : emi.status === "Overdue"
+                            ? "bg-danger"
+                            : "bg-warning text-dark"
+                        }`}
+                      >
+                        {emi.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
                 <tr>
-                  <td colSpan="6" className="text-center">
-                    No EMI data available.
-                  </td>
+                  <td colSpan="6" className="text-center">No EMI data available.</td>
                 </tr>
               )}
             </tbody>

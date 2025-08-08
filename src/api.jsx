@@ -5,5 +5,13 @@ export const URL = {
 
       USER_LOGIN: `${baseUrl}/login/loginUser`,
       GET_ALL: `${baseUrl}/customer/get_by_customerId`,
-
-    };
+      FULL_DETAILS: `${baseUrl}/customer/full_details`,
+      UPDATE_CUSTOMER_DETAILS: `${baseUrl}/customer/customer_update`,
+      UPDATE_EMPLOYMENT_DETAILS: `${baseUrl}/employment/update`,
+      UPDATE_REFERENCE_DETAILS: `${baseUrl}/reference/update`,
+      UPDATE_ADDRESS_DETAILS: `${baseUrl}/address/update_by_customer`,
+      LOAN_LIST: `${baseUrl}/loans/details`,
+      GET_ALL_EMI: `${baseUrl}/api/payment/emi_schedule`,
+      EMPLOYEE_LIST: `${baseUrl}/login/employees`,
+      EDIT_EMPLOYEE: `${baseUrl}/login/updateUserFields`
+};
