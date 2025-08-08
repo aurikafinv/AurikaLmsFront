@@ -13,5 +13,6 @@ export const URL = {
       LOAN_LIST: `${baseUrl}/loans/details`,
       GET_ALL_EMI: `${baseUrl}/payment/emi_schedule`,
       EMPLOYEE_LIST: `${baseUrl}/login/employees`,
-      EDIT_EMPLOYEE: `${baseUrl}/login/updateUserFields`
+      EDIT_EMPLOYEE: `${baseUrl}/login/updateUserFields`,
+      CREATE_EMPLOYEE: `${baseUrl}/login/create`
 };
