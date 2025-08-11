@@ -23,8 +23,8 @@ const Dashboard = () => {
           <TopCards
             bg="bg-light-danger text-danger"
             title="Refunds"
-            subtitle="Active Loan"
-            earning="1000"
+            subtitle="Disbursed Loan"
+            earning="100"
             icon="bi bi-coin"
           />
         </Col>
