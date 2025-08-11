@@ -133,7 +133,7 @@ const CollectionList = () => {
           <table className="table table-bordered table-hover align-middle">
             <thead className="table-dark">
               <tr>
-                <th>#</th>
+                <th>S.No.</th>
                 <th>Customer Name</th>
                 <th>Customer ID</th>
                 <th>Loan ID</th>

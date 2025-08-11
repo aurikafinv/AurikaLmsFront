@@ -9,4 +9,15 @@ export const URL = {
       OVERDUE_LIST : `${baseUrl}/emi/scheduleList`,
 
 
-    };
+    
+      FULL_DETAILS: `${baseUrl}/customer/full_details`,
+      UPDATE_CUSTOMER_DETAILS: `${baseUrl}/customer/customer_update`,
+      UPDATE_EMPLOYMENT_DETAILS: `${baseUrl}/employment/update`,
+      UPDATE_REFERENCE_DETAILS: `${baseUrl}/reference/update`,
+      UPDATE_ADDRESS_DETAILS: `${baseUrl}/address/update_by_customer`,
+      LOAN_LIST: `${baseUrl}/loans/details`,
+      GET_ALL_EMI: `${baseUrl}/payment/emi_schedule`,
+      EMPLOYEE_LIST: `${baseUrl}/login/employees`,
+      EDIT_EMPLOYEE: `${baseUrl}/login/updateUserFields`,
+      CREATE_EMPLOYEE: `${baseUrl}/login/create`
+};

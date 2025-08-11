@@ -1,86 +1,160 @@
 import React, { useEffect, useState } from 'react';
+import axiosInstance from '../request';
+import { URL } from '../api';
 
 const EmployeeList = () => {
   const [employees, setEmployees] = useState([]);
+  const [filterType, setFilterType] = useState('');
+  const [filterValue, setFilterValue] = useState('');
+  const [status, setStatus] = useState('');
+
+  const fetchEmployees = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (filterType === 'userId') params.append('userId', filterValue);
+      if (filterType === 'userName') params.append('userName', filterValue);
+      if (status) params.append('is_active', status);
+
+      const res = await axiosInstance.get(`${URL.EMPLOYEE_LIST}?${params.toString()}`);
+      if (Array.isArray(res.data)) {
+        const uniqueMap = new Map();
+        res.data.forEach(emp => {
+          if (!uniqueMap.has(emp.user_id)) {
+            uniqueMap.set(emp.user_id, emp);
+          }
+        });
+        setEmployees(Array.from(uniqueMap.values()));
+      } else {
+        setEmployees([]);
+      }
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+      setEmployees([]);
+    }
+  };
 
   useEffect(() => {
-    // Dummy data (replace later with API call)
-    const dummyData = [
-      {
-        id: 1,
-        name: 'Rajesh Sharma',
-        email: 'rajesh@example.com',
-        role: 'Manager',
-        status: 'Active',
-      },
-      {
-        id: 2,
-        name: 'Priya Mehta',
-        email: 'priya@example.com',
-        role: 'Sales Executive',
-        status: 'Inactive',
-      },
-      {
-        id: 3,
-        name: 'Amit Verma',
-        email: 'amit@example.com',
-        role: 'Support Staff',
-        status: 'Active',
-      },
-    ];
-    setEmployees(dummyData);
+    fetchEmployees();
   }, []);
 
-  const handleEdit = (empId) => {
-    window.location.href = `#/EmployeeForm?EmpId=${empId}`;
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      fetchEmployees();
+    }
   };
 
   return (
     <div className="container">
       <h3 className="mb-4">Employee List</h3>
+
+      {/* Filter Section */}
+      <div className="card mb-4 p-3">
+        <div className="row gx-2 gy-2 align-items-end">
+          <div className="col-auto">
+            <label className="form-label">Filter Type</label>
+            <select
+              className="form-select form-select-sm"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              onKeyDown={(e) => e.preventDefault()}
+            >
+              <option value="">Select</option>
+              <option value="userId">User ID</option>
+              <option value="userName">Username</option>
+            </select>
+          </div>
+
+          {filterType && (
+            <div className="col-auto">
+              <label className="form-label">
+                {filterType === 'userId' ? 'User ID' : 'Username'}
+              </label>
+              <input
+                type={filterType === 'userId' ? 'number' : 'text'}
+                className="form-control form-control-sm"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+              />
+            </div>
+          )}
+
+          <div className="col-auto">
+            <label className="form-label">Status</label>
+            <select
+              className="form-select form-select-sm"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              onKeyDown={handleKeyDown}
+            >
+              <option value="">Select</option>
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+
+          <div className="col-auto">
+            <button className="btn btn-sm btn-primary mt-1" onClick={fetchEmployees}>
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Table Section */}
       <div className="table-responsive">
-        <table className="table table-bordered table-hover align-middle">
-          <thead className="table-primary">
+        <table className="table table-sm table-bordered table-hover align-middle">
+          <thead className="table-dark">
             <tr>
-              <th>#</th>
+              <th>S.No.</th>
+              <th>User ID</th>
+              <th>Username</th>
               <th>Name</th>
+              <th>Department</th>
               <th>Email</th>
-              <th>Role</th>
+              <th>Phone</th>
               <th>Status</th>
-              <th>Actions</th>
+              <th>Joining Date</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            {employees.length > 0 ? (
+            {Array.isArray(employees) && employees.length > 0 ? (
               employees.map((emp, index) => (
-                <tr key={emp.id}>
+                <tr key={emp.user_id}>
                   <td>{index + 1}</td>
+                  <td>{emp.user_id}</td>
+                  <td>{emp.user_name}</td>
                   <td>{emp.name}</td>
+                  <td>{emp.dept}</td>
                   <td>{emp.email}</td>
-                  <td>{emp.role}</td>
+                  <td>{emp.phone_number}</td>
                   <td>
                     <span
                       className={`badge rounded-pill ${
-                        emp.status === 'Active' ? 'bg-success' : 'bg-danger'
+                        emp.is_active === 1 ? 'bg-success' : 'bg-secondary'
                       }`}
                     >
-                      {emp.status}
+                      {emp.is_active === 1 ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td>
+                  <td>{emp.create_date}</td>
+                   <td>
                     <button
-                      className="btn btn-sm btn-warning me-2"
-                      onClick={() => handleEdit(emp.id)}
+                      className="btn btn-sm btn-primary"
+                      onClick={() =>
+                       (window.location.href = `#/EmployeeView?UserId=${emp.user_id}`)
+                      }
                     >
                       Edit
                     </button>
-                    <button className="btn btn-sm btn-danger">Delete</button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="6" className="text-center text-muted">
+                <td colSpan="8" className="text-center text-muted">
                   No employee records found.
                 </td>
               </tr>
