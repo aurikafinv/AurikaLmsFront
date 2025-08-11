@@ -108,14 +108,14 @@ const EmployeeList = () => {
           <thead className="table-dark">
             <tr>
               <th>S.No.</th>
-              <th>User ID</th>
+              <th>User_ID</th>
               <th>Username</th>
-              <th>Name</th>
+              <th>Employee_Name</th>
               <th>Department</th>
               <th>Email</th>
               <th>Phone</th>
               <th>Status</th>
-              <th>Joining Date</th>
+              <th>Joining_Date</th>
               <th>Action</th>
             </tr>
           </thead>
