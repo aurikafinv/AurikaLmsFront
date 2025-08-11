@@ -1,89 +1,190 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
+import {
+  Spinner,
+  Button,
+  Input,
+  Form,
+  Label,
+} from "reactstrap";
+import axiosInstance from "../request";
+import { URL } from "../api";
 
 const CollectionList = () => {
   const [collections, setCollections] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [filterType, setFilterType] = useState("customerId");
+  const [filterValue, setFilterValue] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
+  const formatDateForAPI = (dateString) => {
+    if (!dateString) return "";
+    const [y, m, d] = dateString.split("-");
+    return `${d}-${m}-${y}`;
+  };
+
+  const formatDateForDisplay = (isoDate) => {
+    if (!isoDate) return "-";
+    const [year, month, day] = isoDate.split("-");
+    return `${day}-${month}-${year}`;
+  };
+
+  const fetchCollections = async (filters = {}) => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams(filters).toString();
+      const response = await axiosInstance.get(
+        `${URL.COLLECTION_LIST}${params ? `?${params}` : ""}`
+      );
+      setCollections(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      console.error("Error fetching collections:", err);
+      setCollections([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Replace with actual API call
-    const dummyCollections = [
-      {
-        id: 1,
-        customerName: 'Rahul Sharma',
-        loanId: 'LN1001',
-        collectionDate: '2025-08-05',
-        amountCollected: 4500,
-        mode: 'UPI',
-        status: 'Successful',
-      },
-      {
-        id: 2,
-        customerName: 'Priya Mehta',
-        loanId: 'LN1002',
-        collectionDate: '2025-08-03',
-        amountCollected: 3000,
-        mode: 'Cash',
-        status: 'Pending',
-      },
-    ];
-    setCollections(dummyCollections);
+    fetchCollections();
   }, []);
 
-  return (
-    <div className="container">
-      <h3 className="mb-4">Collection List</h3>
-      <div className="table-responsive">
-        <table className="table  table-bordered table-hover align-middle">
-          <thead className="table-dark">
-            <tr>
-              <th>#</th>
-              <th>Customer Name</th>
-              <th>Loan ID</th>
-              <th>Collection Date</th>
-              <th>Amount Collected</th>
-              <th>Mode</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {collections.map((item, index) => (
-              <tr key={item.id}>
-                <td>{index + 1}</td>
-                <td>{item.customerName}</td>
-                <td>{item.loanId}</td>
-                <td>{item.collectionDate}</td>
-                <td>₹{item.amountCollected}</td>
-                <td>{item.mode}</td>
-                <td>
-                  <span
-                    className={`badge rounded-pill ${
-                      item.status === 'Successful'
-                        ? 'bg-success'
-                        : item.status === 'Pending'
-                        ? 'bg-warning text-dark'
-                        : 'bg-secondary'
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                </td>
-                <td>
-                  <button className="btn btn-sm btn-primary me-2" onClick={() => (window.location.href = `#/LoanView?loanId=${item.loanId}`) }> View</button>
-                  <button className="btn btn-sm btn-danger">Delete</button>
-                </td>
-              </tr>
-            ))}
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const filters = {};
+    if (filterValue.trim()) filters[filterType] = filterValue.trim();
+    if (fromDate) filters.fromDate = formatDateForAPI(fromDate);
+    if (toDate) filters.toDate = formatDateForAPI(toDate);
+    fetchCollections(filters);
+  };
 
-            {collections.length === 0 && (
+  const currentLabel = {
+    customerId: "Customer ID",
+    loanId: "Loan ID",
+    paymentId: "Payment ID",
+    tranId: "Tran ID",
+  }[filterType];
+
+  return (
+    <div className="container" style={{ fontSize: "14px" }}>
+      <h3 className="mb-4">Collection List</h3>
+
+      {/* Filter Form */}
+      <Form onSubmit={handleSearch} className="mb-3">
+        <div className="row g-3">
+          <div className="col-md-2">
+            <Label className="form-label fw-bold">Filter Type</Label>
+            <Input
+              type="select"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              bsSize="sm"
+            >
+              <option value="customerId">Customer ID</option>
+              <option value="loanId">Loan ID</option>
+              <option value="paymentId">Payment ID</option>
+              <option value="tranId">Tran ID</option>
+            </Input>
+          </div>
+          <div className="col-md-3">
+            <Label className="form-label fw-bold">{currentLabel}</Label>
+            <Input
+              type="text"
+              value={filterValue}
+              onChange={(e) => setFilterValue(e.target.value)}
+              placeholder={`Enter ${currentLabel}`}
+              bsSize="sm"
+            />
+          </div>
+          <div className="col-md-2">
+            <Label className="form-label fw-bold">From Date</Label>
+            <Input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              bsSize="sm"
+            />
+          </div>
+          <div className="col-md-2">
+            <Label className="form-label fw-bold">To Date</Label>
+            <Input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              bsSize="sm"
+            />
+          </div>
+          <div className="col-md-2 d-flex align-items-end">
+            <Button color="primary" type="submit" size="sm">
+              Search
+            </Button>
+          </div>
+        </div>
+      </Form>
+
+      {/* Loading */}
+      {loading ? (
+        <div className="d-flex align-items-center mt-3" style={{ gap: 8 }}>
+          <Spinner size="sm" /> <span>Loading collections...</span>
+        </div>
+      ) : (
+        <div className="table-responsive">
+          <table className="table table-bordered table-hover align-middle">
+            <thead className="table-dark">
               <tr>
-                <td colSpan="8" className="text-center text-muted">
-                  No collection records found.
-                </td>
+                <th>#</th>
+                <th>Customer Name</th>
+                <th>Customer ID</th>
+                <th>Loan ID</th>
+                <th>Payment ID</th>
+                <th>Tran ID</th>
+                <th>Collection Date</th>
+                <th>Amount (₹)</th>
+                <th>Mode</th>
+                <th>Extra</th>
+                <th>Refund</th>
+                <th>Action</th>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {collections.map((item, index) => (
+                <tr key={index}>
+                  <td>{index + 1}</td>
+                  <td>{item.full_name || "-"}</td>
+                  <td>{item.customer_id || "-"}</td>
+                  <td>{item.loan_id || "-"}</td>
+                  <td>{item.payment_id || "-"}</td>
+                  <td>{item.tran_id || "-"}</td>
+                  <td>{formatDateForDisplay(item.tran_date)}</td>
+                  <td>₹{item.tran_amount?.toLocaleString() || "0"}</td>
+                  <td>{item.tran_type_value || "-"}</td>
+                  <td>{item.extra_amount ?? 0}</td>
+                  <td>{item.refunded_amount ?? 0}</td>
+                  <td>
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={() =>
+                        (window.location.href = `#/LoanView?loanId=${item.loan_id}`)
+                      }
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {collections.length === 0 && (
+                <tr>
+                  <td colSpan="12" className="text-center text-muted">
+                    No collection records found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };
