@@ -1,4 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axiosInstance from "../../request";
+import { URL } from "../../api";
+
+
 import {
   Card,
   CardBody,
@@ -8,46 +12,35 @@ import {
   ListGroupItem,
 } from "reactstrap";
 
-const FeedData = [
-  {
-    name: "Rahul Sharma",
-    amount: 12500,
-    overdueDate: "2025-08-01",
-    dpd: 10,
-  },
-  {
-    name: "Anjali Verma",
-    amount: 7800,
-    overdueDate: "2025-08-03",
-    dpd: 7,
-  },
-  {
-    name: "Amit Singh",
-    amount: 23000,
-    overdueDate: "2025-07-28",
-    dpd: 15,
-  },
-  {
-    name: "Prabhat Singh",
-    amount: 3000,
-    overdueDate: "2025-07-28",
-    dpd: 32,
-  },
-  {
-    name: "Yashoa Singh",
-    amount: 300,
-    overdueDate: "2025-07-28",
-    dpd: 2,
-  },
-  {
-    name: "Puja Singh",
-    amount: 8000,
-    overdueDate: "2025-07-28",
-    dpd: 3,
-  },
-];
-
 const Feeds = () => {
+  const [feedData, setFeedData] = useState([]);
+
+  useEffect(() => {
+   const fetchOverdueData = async () => {
+  try {
+    const res = await axiosInstance.get(URL.OVERDUE_LIST); // ✅ use URL.OVERDUE_LIST
+    let data = res.data || [];
+
+        // Sort by create_date DESC, then id DESC
+        data.sort((a, b) => {
+          const dateA = new Date(a.create_date);
+          const dateB = new Date(b.create_date);
+          if (dateA.getTime() === dateB.getTime()) {
+            return b.id - a.id;
+          }
+          return dateB - dateA;
+        });
+
+        // Keep only latest 5
+        setFeedData(data.slice(0, 5));
+      } catch (error) {
+        console.error("Error fetching overdue list", error);
+      }
+    };
+
+    fetchOverdueData();
+  }, []);
+
   return (
     <Card>
       <CardBody>
@@ -56,19 +49,25 @@ const Feeds = () => {
           Overdue Customers
         </CardSubtitle>
         <ListGroup flush className="mt-1">
-          {FeedData.map((feed, index) => (
-            <ListGroupItem
-              key={index}
-              className=" border-0 d-flex flex-column"
-            >
-              <div className="fw-bold mb-1">{feed.name}</div>
-              <div className="text-muted small">
-                Amt:₹{feed.amount.toLocaleString()} &nbsp;|&nbsp;
-                Due: {feed.overdueDate} &nbsp;|&nbsp;
-                DPD: {feed.dpd} days
-              </div>
+          {feedData.length > 0 ? (
+            feedData.map((feed, index) => (
+              <ListGroupItem
+                key={index}
+                className="border-0 d-flex flex-column"
+              >
+                <div className="fw-bold mb-1">{feed.customer_name || "-"}</div>
+                <div className="text-muted small">
+                  Amt: ₹{feed.outstanding_amount?.toLocaleString() || "0"}{" "}
+                  &nbsp;|&nbsp; Due: {feed.emi_date || "-"} &nbsp;|&nbsp; DPD:{" "}
+                  {feed.dpd || 0} days
+                </div>
+              </ListGroupItem>
+            ))
+          ) : (
+            <ListGroupItem className="border-0 text-muted">
+              No overdue data available
             </ListGroupItem>
-          ))}
+          )}
         </ListGroup>
       </CardBody>
     </Card>
