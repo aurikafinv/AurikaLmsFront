@@ -19,5 +19,11 @@ export const URL = {
       GET_ALL_EMI: `${baseUrl}/payment/emi_schedule`,
       EMPLOYEE_LIST: `${baseUrl}/login/employees`,
       EDIT_EMPLOYEE: `${baseUrl}/login/updateUserFields`,
-      CREATE_EMPLOYEE: `${baseUrl}/login/create`
+      CREATE_EMPLOYEE: `${baseUrl}/login/create`,
+      DOCUMENT_GET_ALL: `${baseUrl}/documents/get_all`,
+      DISBURSAL_LIST: `${baseUrl}/disbursal/list`,
+      DISBURSAL_VIEW: `${baseUrl}/disbursal/disbursal_view`,
+
+
+      
 };
