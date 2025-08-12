@@ -131,7 +131,23 @@ const CustomerList = () => {
                 <td>{customer.phone_number || '-'}</td>
                 <td>{customer.pan_number || '-'}</td>
                 <td>{customer.pin_code || '-'}</td>
-                <td>{customer.status || '-'}</td>
+                <td>
+                  <span
+                    className={`badge rounded-pill ${
+                      customer.status === 1
+                        ? 'bg-success'
+                        : customer.status === 2
+                        ? 'bg-warning text-dark'
+                        : 'bg-secondary'
+                    }`}
+                  >
+                    {customer.status === 1
+                      ? 'Active'
+                      : customer.status === 2
+                      ? 'Inactive'
+                      : ''}
+                  </span>
+                </td>
                 <td>{customer.created_date || '-'}</td>
                 <td>
                   <button
