@@ -33,6 +33,31 @@ const CustomerView = () => {
   const [editSection, setEditSection] = useState(null);
   const [editableData, setEditableData] = useState({});
 
+
+   // Document states
+  const [documents, setDocuments] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [selectedDocUrl, setSelectedDocUrl] = useState("");
+
+
+    const fetchDocuments = async () => {
+    try {
+      const res = await axiosInstance.get(URL.DOCUMENT_GET_ALL, {
+        params: { customer_id }
+      });
+      setDocuments(res.data);
+    } catch (err) {
+      console.error("Failed to fetch documents", err);
+      toast.error("Failed to load documents");
+    }
+  };
+
+
+   const handleViewDocument = (docUrl) => {
+    setSelectedDocUrl(docUrl);
+    setShowModal(true);
+  };
+
    // Make sure toast library is installed and configured
 
 const handleSave = async () => {
@@ -105,6 +130,8 @@ const handleSave = async () => {
           params: { customer_id },
         });
         setData(res.data);
+         setData(res.data);
+        await fetchDocuments();
       } catch (err) {
         console.error('Failed to load details', err);
       } finally {
@@ -382,21 +409,59 @@ const handleSave = async () => {
       </div>
 
       {/* Uploaded Documents */}
+      {/* Uploaded Documents */}
       <div className="card mt-3 mb-5">
         <div className="card-header bg-dark text-white">Uploaded Documents</div>
         <div className="card-body">
-          <ul className="list-group">
-            <li className="list-group-item">
-              Aadhar Card <button className="btn btn-sm btn-outline-primary float-end">View</button>
-            </li>
-            <li className="list-group-item">
-              PAN Card <button className="btn btn-sm btn-outline-primary float-end">View</button>
-            </li>
-          </ul>
+          {Object.keys(documents).length > 0 ? (
+            <ul className="list-group">
+              {Object.entries(documents).flatMap(([category, docs]) =>
+                docs.map((doc, index) => (
+                  <li key={`${category}-${index}`} className="list-group-item">
+                    {doc.document_name || category}
+                    <button
+                      className="btn btn-sm btn-outline-primary float-end"
+                      onClick={() => handleViewDocument(doc.document_url)}
+                    >
+                      View
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          ) : (
+            <p className="text-muted">No documents uploaded</p>
+          )}
         </div>
       </div>
+
+      {/* Modal to view document */}
+      {showModal && (
+        <div
+          className="modal fade show"
+          style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}
+          onClick={() => setShowModal(false)}
+        >
+          <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">View Document</h5>
+                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
+              </div>
+              <div className="modal-body">
+                {selectedDocUrl ? (
+                  <iframe src={selectedDocUrl} title="Document" width="100%" height="500px"></iframe>
+                ) : (
+                  <p>No document selected</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
 
 export default CustomerView;
