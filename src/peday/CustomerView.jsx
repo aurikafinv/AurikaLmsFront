@@ -5,6 +5,7 @@ import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
+
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -38,6 +39,11 @@ const CustomerView = () => {
   const [documents, setDocuments] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [selectedDocUrl, setSelectedDocUrl] = useState("");
+  const [zoomLevel, setZoomLevel] = useState(1);
+
+  const handleZoomIn = () => setZoomLevel(prev => prev + 0.1);
+  const handleZoomOut = () => setZoomLevel(prev => Math.max(0.5, prev - 0.1));
+  const handleZoomReset = () => setZoomLevel(1);
 
 
     const fetchDocuments = async () => {
@@ -436,29 +442,42 @@ const handleSave = async () => {
       </div>
 
       {/* Modal to view document */}
-      {showModal && (
-        <div
-          className="modal fade show"
-          style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}
-          onClick={() => setShowModal(false)}
-        >
-          <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">View Document</h5>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
-              </div>
-              <div className="modal-body">
-                {selectedDocUrl ? (
-                  <iframe src={selectedDocUrl} title="Document" width="100%" height="500px"></iframe>
-                ) : (
-                  <p>No document selected</p>
-                )}
-              </div>
-            </div>
+     {showModal && (
+  <div
+    className="modal fade show"
+    style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}
+    onClick={() => setShowModal(false)}
+  >
+    <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">View Document</h5>
+          <div>
+            <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomOut}>-</button>
+            <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomIn}>+</button>
+            <button className="btn btn-sm btn-outline-secondary me-3" onClick={handleZoomReset}>Reset</button>
+            <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
           </div>
         </div>
-      )}
+        <div className="modal-body" style={{ overflow: "auto" }}>
+          {selectedDocUrl ? (
+            <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
+              <iframe
+                src={selectedDocUrl}
+                title="Document"
+                width="100%"
+                height="500px"
+                style={{ border: "none" }}
+              ></iframe>
+            </div>
+          ) : (
+            <p>No document selected</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 };

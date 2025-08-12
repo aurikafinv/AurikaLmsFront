@@ -1,32 +1,43 @@
+
 import React, { useEffect, useState } from 'react';
+import axiosInstance from '../request';
+import { URL } from '../api'; 
+
 
 const RejectLoanList = () => {
   const [rejectedLoans, setRejectedLoans] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Dummy rejected loan data; replace with real API call
-    const dummyData = [
-      {
-        id: 1,
-        customerName: 'Ravi Kumar',
-        loanType: 'Personal Loan',
-        amount: 200000,
-        rejectionReason: 'Low CIBIL Score',
-        appliedDate: '2025-07-18',
-        status: 'Rejected',
-      },
-      {
-        id: 2,
-        customerName: 'Anita Sharma',
-        loanType: 'Business Loan',
-        amount: 750000,
-        rejectionReason: 'Incomplete Documents',
-        appliedDate: '2025-07-22',
-        status: 'Rejected',
-      },
-    ];
-    setRejectedLoans(dummyData);
+    const fetchRejectedLoans = async () => {
+      try {
+        const response = await axiosInstance.get(URL.LOAN_REJECT)
+        // ✅ This should call your new backend endpoint
+
+        const formattedData = response.data.map((loan) => ({
+          id: loan.loan_id,
+          customerName: loan.borrower_name || 'N/A',
+          loanType: loan.loan_type_name || 'N/A',
+          amount: loan.loan_amount || 0,
+          rejectionReason: loan.rejection_reason || 'N/A',
+          appliedDate: loan.create_date || 'N/A',
+          status: loan.status_name || 'N/A',
+        }));
+
+        setRejectedLoans(formattedData);
+      } catch (error) {
+        console.error('Error fetching rejected loans:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRejectedLoans();
   }, []);
+
+  if (loading) {
+    return <div className="container">Loading...</div>;
+  }
 
   return (
     <div className="container">
@@ -46,24 +57,25 @@ const RejectLoanList = () => {
             </tr>
           </thead>
           <tbody>
-            {rejectedLoans.map((loan, index) => (
-              <tr key={loan.id}>
-                <td>{index + 1}</td>
-                <td>{loan.customerName}</td>
-                <td>{loan.loanType}</td>
-                <td>₹{loan.amount.toLocaleString()}</td>
-                <td>{loan.rejectionReason}</td>
-                <td>{loan.appliedDate}</td>
-                <td>
-                  <span className="badge bg-danger">{loan.status}</span>
-                </td>
-                <td>
-                  <button className="btn btn-sm btn-info me-2">View</button>
-                  <button className="btn btn-sm btn-warning">Re-Evaluate</button>
-                </td>
-              </tr>
-            ))}
-            {rejectedLoans.length === 0 && (
+            {rejectedLoans.length > 0 ? (
+              rejectedLoans.map((loan, index) => (
+                <tr key={loan.id}>
+                  <td>{index + 1}</td>
+                  <td>{loan.customerName}</td>
+                  <td>{loan.loanType}</td>
+                  <td>₹{loan.amount.toLocaleString()}</td>
+                  <td>{loan.rejectionReason}</td>
+                  <td>{loan.appliedDate}</td>
+                  <td>
+                    <span className="badge bg-danger">{loan.status}</span>
+                  </td>
+                  <td>
+                    <button className="btn btn-sm btn-info me-2">View</button>
+                    <button className="btn btn-sm btn-warning">Re-Evaluate</button>
+                  </td>
+                </tr>
+              ))
+            ) : (
               <tr>
                 <td colSpan="8" className="text-center text-muted">
                   No rejected loans found.
