@@ -5,6 +5,9 @@
 .tablestyle td{
 padding:0.5rem 0.25rem !important;
 }
-.sidebarfixed{
+.sidebarfixed {
   position: sticky;
+  top: 0; /* ya jitna distance chahiye viewport se */
+  /* z-index agar chahiye to add karein */
+  z-index: 10;
 }
