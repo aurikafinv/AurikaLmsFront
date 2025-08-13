@@ -13,6 +13,7 @@ import LoanList from "peday/LoanList.jsx";
 import LoanView from "peday/LonaView.jsx";
 import OverdueList from "peday/OverdueList.jsx";
 import Privilege from "peday/Privilege.jsx";
+import PrivilegeList from "peday/PrivilegeList.jsx";
 import ProductList from "peday/ProductList.jsx";
 import RejectLoanList from "peday/RejectedLoanList.jsx";
 import { lazy } from "react";
@@ -50,6 +51,7 @@ const ThemeRoutes = [
       { path: "/DisbursementView", exact: true, element: <DisbursementView /> },
       { path: "/EmployeeForm", exact: true, element: <EmployeeForm /> },
       { path: "/Privilege", exact: true, element: <Privilege /> },
+      { path: "/PrivilegeList", exact: true, element: <PrivilegeList /> },
       // { path: "/Login", exact: true, element: <Login /> },
     ],
   },

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../request';
 import { URL } from "../api";
+import getPrivilegeList from "./PrivilegeList";
 
 const CustomerList = () => {
   const [customers, setCustomers] = useState([]);
@@ -9,6 +10,8 @@ const CustomerList = () => {
   const [filterValue, setFilterValue] = useState('');
   const [status, setStatus] = useState('');
   const navigate = useNavigate();
+
+  const privilegeList = getPrivilegeList();
 
   const fetchCustomers = async () => {
     try {
@@ -39,6 +42,9 @@ const CustomerList = () => {
   const handleViewClick = (customer_id) => {
     navigate(`/CustomerView?customer_id=${customer_id}`);
   };
+
+  console.log('privilegeList:', getPrivilegeList);
+
 
   return (
     <div className="container">
@@ -150,12 +156,14 @@ const CustomerList = () => {
                 </td>
                 <td>{customer.created_date || '-'}</td>
                 <td>
+                   {privilegeList.customerDetailsView && (
                   <button
                     className="btn btn-sm btn-primary me-1"
                     onClick={() => handleViewClick(customer.customer_id)}
                   >
                     View
                   </button>
+                   )}
                 </td>
               </tr>
             ))}
