@@ -29,5 +29,15 @@ export const URL = {
 
 
 
+      GET_USER_LIST: `${baseUrl}/login/employees`,
+      GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,
+      USER_PRIVILEGE:`${baseUrl}/privilege/get_user_privilege`,
+      SET_TITLE: `${baseUrl}/privilege/add_title`,
+      SET_SUBTITLE: `${baseUrl}/privilege/add_subtitle`,
+      UPDATE_USER_PRIVILEGE: `${baseUrl}/privilege/update_privilege`,
+      ASSIGN_BULK_PRIVILEGE: `${baseUrl}/login/assign_bulk_privilege`,
+
+
+
       
 };
