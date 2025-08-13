@@ -37,6 +37,7 @@ const Login = () => {
       // Optionally store token or user
         localStorage.setItem("authToken", res.data.token);
         localStorage.setItem("privilege", res.data.privilege);
+        localStorage.setItem("username", res.data.user_name);
         navigate("/Dashboard");
        // allow time for toast to show
 

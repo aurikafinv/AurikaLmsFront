@@ -123,7 +123,9 @@ const CustomerList = () => {
               <th>Pin Code</th>
               <th>Status</th>
               <th>Registration Date</th>
+               {privilegeList.customerDetailsView && (
               <th>Action</th>
+               )}
             </tr>
           </thead>
           <tbody>
