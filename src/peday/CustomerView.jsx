@@ -5,7 +5,6 @@ import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
-
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -24,6 +23,7 @@ const maritalStatusOptions = {
   1: 'Married',
   2: 'Unmarried',
 };
+
 
 const useQuery = () => new URLSearchParams(useLocation().search);
 const CustomerView = () => {
@@ -68,6 +68,20 @@ const CustomerView = () => {
 
 const handleSave = async () => {
   try {
+    if (editSection === 'personal') {
+      // Map gender string to number
+      if (editableData.gender) {
+        const genderMap = { Male: 1, Female: 2, Other: 3 };
+        editableData.gender = genderMap[editableData.gender] || editableData.gender;
+      }
+
+      // Map marital status string to number
+      if (editableData.marital_status) {
+        const maritalMap = { Married: 1, Unmarried: 2 };
+        editableData.marital_status = maritalMap[editableData.marital_status] || editableData.marital_status;
+      }
+    }
+
     let res;
     switch (editSection) {
       case 'personal':
@@ -75,15 +89,15 @@ const handleSave = async () => {
           customer_id,
           ...editableData,
         });
-        toast.success('Personal details updated');
+          toast.success(res.data.message || 'Personal details updated');
         break;
-
+    
       case 'employment':
-        res = await axiosInstance.put(URL.UPDATE_EMPLOYMENT_DETAILS, {
+        res = await axiosInstance.post(URL.UPDATE_EMPLOYMENT_DETAILS, {
           customer_id,
           ...editableData,
         });
-        toast.success('Professional details updated');
+            toast.success(res.data.message || 'Professional details updated');
         break;
 
       case 'reference':
@@ -91,25 +105,28 @@ const handleSave = async () => {
           customer_id,
           ...editableData,
         });
-        toast.success('Reference details updated');
+       toast.success(res.data.message || 'Personal details details updated');
         break;
 
-      case 'Current':
-      case 'Permanent':
-        res = await axiosInstance.post(URL.UPDATE_ADDRESS_DETAILS, {
-          customer_id,
-          address_type: editSection,
-          ...editableData,
-        });
-        toast.success(`${editSection} address updated`);
-        break;
+     case 'Current':
+case 'Permanent':
+  const addressTypeMap = { Current: 1, Permanent: 2 };
+  res = await axiosInstance.post(URL.UPDATE_ADDRESS_DETAILS, {
+    customer_id,
+    address_type: addressTypeMap[editSection],
+    postal_code: editableData.pin_code, // mapping field name
+    full_address: editableData.full_address,
+    land_mark: editableData.land_mark,
+  });
+   toast.success(res.data.message || `${editSection} address updated`);
+  break;
 
       case 'bank':
         res = await axiosInstance.post(URL.UPDATE_BANK_DETAILS, {
           customer_id,
           ...editableData,
         });
-        toast.success('Bank details updated');
+        toast.success(res.data.message || 'Bank details updated');
         break;
 
       default:
@@ -117,10 +134,22 @@ const handleSave = async () => {
     }
 
     // After successful update, reload latest data
-    const fresh = await axiosInstance.get(URL.FULL_DETAILS, {
-      params: { customer_id },
-    });
-    setData(fresh.data);
+const fresh = await axiosInstance.get(URL.FULL_DETAILS, {
+  params: { customer_id },
+});
+
+const genderMapReverse = { Male: 1, Female: 2, Other: 3 };
+const maritalMapReverse = { Married: 1, Unmarried: 2 };
+
+if (fresh.data.customerDetails) {
+  fresh.data.customerDetails.gender =
+    genderMapReverse[fresh.data.customerDetails.gender] || fresh.data.customerDetails.gender;
+  fresh.data.customerDetails.marital_status =
+    maritalMapReverse[fresh.data.customerDetails.marital_status] || fresh.data.customerDetails.marital_status;
+}
+
+setData(fresh.data);
+
     setEditSection(null);
   } catch (err) {
     console.error(err);
@@ -129,14 +158,64 @@ const handleSave = async () => {
 };
 
 
-  useEffect(() => {
-    const fetchDetails = async () => {
-      try {
-        const res = await axiosInstance.get(URL.FULL_DETAILS, {
-          params: { customer_id },
-        });
-        setData(res.data);
-         setData(res.data);
+ useEffect(() => {
+  const fetchDetails = async () => {
+    try {
+      const res = await axiosInstance.get(URL.FULL_DETAILS, {
+        params: { customer_id },
+      });
+      const d = res.data || {};
+
+      // Convert string values from API → numeric codes for dropdowns
+      const genderMapReverse = { Male: 1, Female: 2, Other: 3 };
+      const maritalMapReverse = { Married: 1, Unmarried: 2 };
+
+      if (d.customerDetails) {
+        d.customerDetails.gender =
+          genderMapReverse[d.customerDetails.gender] || d.customerDetails.gender;
+        d.customerDetails.marital_status =
+          maritalMapReverse[d.customerDetails.marital_status] || d.customerDetails.marital_status;
+      }
+
+      setData({
+        customerDetails: d.customerDetails || {
+          full_name: '-NA-',
+          father_name: '-NA-',
+          phone_number: '-NA-',
+          marital_status: '-NA-',
+          spouse_name: '-NA-',
+          dob: '-NA-',
+          gender: '-NA-',
+          occupation: '-NA-'
+        },
+      employmentDetails: d.employmentDetails || {
+        company_name: '',
+        hr_contact_number: '',
+        monthly_income: '',
+        company_address: '',
+        office_landmark: '',
+        office_city_name: '',
+        office_state_name: '',
+        office_pin_code: ''
+      },
+      referenceList: d.referenceList && d.referenceList.length > 0
+        ? d.referenceList
+        : [{ reference_type_name: '', full_name: '', phone_number: '' }],
+      addressList: d.addressList || [],
+      loanList: d.loanList || {
+        loan_id: '',
+        loan_amount: '',
+        disbursed_date: '',
+        roi: '',
+        tenure: '',
+        status_name: ''
+      },
+      bankdetails: d.bankdetails || {
+        account_number: '',
+        ifsc: '',
+        bank_name: ''
+      }
+    });
         await fetchDocuments();
       } catch (err) {
         console.error('Failed to load details', err);
@@ -158,229 +237,445 @@ const handleSave = async () => {
     setEditableData({ ...editableData, [field]: value });
   };
 
+  
+
   return (
+
+    <div className="container mt-4">
+    <ToastContainer  />
     <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center">
         <h3>Customer Profile</h3>
       </div>
 
-      Personal Details
-      <div className="card mt-3">
-        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-          <span>Personal Details</span>
-          {!isEditing('personal') ? (
-            <button className="btn btn-sm btn-warning" onClick={() => {
-              setEditSection('personal');
-              setEditableData({ ...customerDetails });
-            }}>Edit</button>
-          ) : (
-            <div>
-              <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+      {/* Personal Details */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Personal Details</span>
+    {!isEditing('personal') ? (
+      <button
+        className="btn btn-sm btn-warning"
+        onClick={() => {
+          setEditSection('personal');
+          setEditableData({ ...customerDetails });
+        }}
+      >
+        Edit
+      </button>
+    ) : (
+      <div>
+        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          className="btn btn-sm btn-secondary"
+          onClick={() => setEditSection(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    )}
+  </div>
+  <div className="card-body row">
+  {/* Name, Father's Name, Mobile, Spouse Name, DOB */}
+  {[
+    ['full_name', 'Name'],
+    ['father_name', "Father's Name"],
+    ['phone_number', 'Mobile'],
+    ['spouse_name', 'Spouse Name'],
+    ['dob', 'DOB'],
+  ].map(([key, label]) => (
+    <div className="col-md-6 mb-2" key={key}>
+      <label>{label}</label>
+      <input
+        className="form-control"
+        value={isEditing('personal') ? editableData[key] : customerDetails[key] || ''}
+        disabled={!isEditing('personal')}
+        onChange={(e) => handleChange(key, e.target.value)}
+      />
+    </div>
+  ))}
 
-              <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
-            </div>
-          )}
-        </div>
-        <div className="card-body row">
-          {[
-            ['full_name', 'Name'],
-            ['father_name', "Father's Name"],
-            ['phone_number', 'Mobile'],
-            ['marital_status', 'Marital Status'],
-            ['spouse_name', 'Spouse Name'],
-            ['dob', 'DOB'],
-            ['gender', 'Gender'],
-          ].map(([key, label]) => (
-            <div className="col-md-6 mb-2" key={key}>
-              <label>{label}</label>
-              <input
-                className="form-control"
-                value={isEditing('personal') ? editableData[key] : customerDetails[key]}
-                disabled={!isEditing('personal')}
-                onChange={(e) => handleChange(key, e.target.value)}
-              />
-            </div>
-          ))}
-          <div className="col-md-6 mb-2">
-            <label>Occupation</label>
+  {/* Marital Status */}
+  <div className="col-md-6 mb-2">
+    <label>Marital Status</label>
+    {isEditing('personal') ? (
+      <select
+        className="form-control"
+        value={editableData.marital_status || ''}
+        onChange={(e) => handleChange('marital_status', e.target.value)}
+      >
+        <option value="">Select Marital Status</option>
+        {Object.entries(maritalStatusOptions).map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        className="form-control"
+        value={maritalStatusOptions[customerDetails.marital_status] || ''}
+        disabled
+      />
+    )}
+  </div>
+
+  {/* Gender */}
+  <div className="col-md-6 mb-2">
+    <label>Gender</label>
+    {isEditing('personal') ? (
+      <select
+        className="form-control"
+        value={editableData.gender || ''}
+        onChange={(e) => handleChange('gender', e.target.value)}
+      >
+        <option value="">Select Gender</option>
+        {Object.entries(genderOptions).map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        className="form-control"
+        value={genderOptions[customerDetails.gender] || ''}
+        disabled
+      />
+    )}
+  </div>
+
+  {/* Occupation */}
+  <div className="col-md-6 mb-2">
+    <label>Occupation</label>
+    {isEditing('personal') ? (
+      <select
+        className="form-control"
+        value={editableData.occupation || ''}
+        onChange={(e) => handleChange('occupation', e.target.value)}
+      >
+        <option value="">Select Occupation</option>
+        {Object.entries(occupationLabels).map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        className="form-control"
+        value={occupationLabels[customerDetails.occupation] || ''}
+        disabled
+      />
+    )}
+  </div>
+</div>
+</div>
+
+{/* Address Section */}
+<>
+{['Current', 'Permanent'].map((type) => {
+  const address =
+    (addressList && addressList.find((a) => a.address_type === type)) || {
+      address_type: type,
+      full_address: '',
+      land_mark: '',
+      city: '',
+      state: '',
+      pin_code: '',
+    };
+  return (
+    <div key={type} className="card mt-3">
+      <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>{type} Address</span>
+        {!isEditing(type) ? (
+          <button
+            className="btn btn-sm btn-warning"
+            onClick={() => {
+              setEditSection(type);
+              setEditableData({ ...address });
+            }}
+          >
+            Edit
+          </button>
+        ) : (
+          <div>
+            <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+              Save
+            </button>
+            <button
+              className="btn btn-sm btn-secondary"
+              onClick={() => setEditSection(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="card-body row">
+        {[
+          ['full_address', 'Address'],
+          ['land_mark', 'Landmark'],
+          ['city', 'City'],
+          ['state', 'State'],
+          ['pin_code', 'Pincode'],
+        ].map(([key, label]) => (
+          <div className="col-md-6 mb-2" key={key}>
+            <label>{label}</label>
             <input
               className="form-control"
-              value={occupationLabels[isEditing('personal') ? editableData.occupation : customerDetails.occupation]}
-              disabled
+              value={isEditing(type) ? editableData[key] : address[key] || ''}
+              disabled={key === 'city' || key === 'state' || !isEditing(type)}
+              onChange={(e) => handleChange(key, e.target.value)}
             />
           </div>
-        </div>
+        ))}
       </div>
+    </div>
+  );
+})}
+</>
 
-      {/* Address Section */}
-      {addressList && addressList.length > 0 && (
-        <>
-          {['Current', 'Permanent'].map((type) => {
-            const address = addressList.find(a => a.address_type === type);
-            return address ? (
-              <div key={type} className="card mt-3">
-                <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                  <span>{type} Address</span>
-                  {!isEditing(type) ? (
-                    <button className="btn btn-sm btn-warning" onClick={() => {
-                      setEditSection(type);
-                      setEditableData({ ...address });
-                    }}>Edit</button>
-                  ) : (
-                    <div>
-                       <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
-                      <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
-                    </div>
-                  )}
-                </div>
-                <div className="card-body row">
-                  {[
-                    ['full_address', 'Address'],
-                    ['land_mark', 'Landmark'],
-                    ['city', 'City'],
-                    ['state', 'State'],
-                    ['pin_code', 'Pincode'],
-                  ].map(([key, label]) => (
-                    <div className="col-md-6 mb-2" key={key}>
-                      <label>{label}</label>
-                      <input
-                        className="form-control"
-                        value={isEditing(type) ? editableData[key] : address[key]}
-                        disabled={!isEditing(type)}
-                        onChange={(e) => handleChange(key, e.target.value)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null;
-          })}
-        </>
-      )}
+{/* Professional Details */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Professional Details</span>
+    {!isEditing('employment') ? (
+      <button
+        className="btn btn-sm btn-warning"
+        onClick={() => {
+          setEditSection('employment');
+          setEditableData({ ...employmentDetails });
+        }}
+      >
+        Edit
+      </button>
+    ) : (
+      <div>
+        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          className="btn btn-sm btn-secondary"
+          onClick={() => setEditSection(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    )}
+  </div>
+  <div className="card-body row">
+    {[
+      ['company_name', 'Company'],
+      ['hr_contact_number', 'Company Phone'],
+      ['monthly_income', 'Income'],
+      ['company_address', 'Company Address'],
+      ['office_landmark', 'Landmark'],
+      ['office_city_name', 'City'],
+      ['office_state_name', 'State'],
+      ['office_pin_code', 'Pincode'],
+    ].map(([key, label]) => (
+      <div className="col-md-6 mb-2" key={key}>
+        <label>{label}</label>
+        <input
+          className="form-control"
+          value={
+            key === 'monthly_income'
+              ? `₹${(
+                  isEditing('employment')
+                    ? editableData[key]
+                    : employmentDetails[key] || 0
+                ).toLocaleString()}`
+              : isEditing('employment')
+              ? editableData[key]
+              : employmentDetails[key] || ''
+          }
+disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditing('employment')}
+          onChange={(e) => handleChange(key, e.target.value)}
+        />
+      </div>
+    ))}
+  </div>
+</div>
 
-      {/* Professional Details */}
-      {employmentDetails && (
-        <div className="card mt-3">
-          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <span>Professional Details</span>
-            {!isEditing('employment') ? (
-              <button className="btn btn-sm btn-warning" onClick={() => {
-                setEditSection('employment');
-                setEditableData({ ...employmentDetails });
-              }}>Edit</button>
-            ) : (
-              <div>
-                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
-                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+{/* Reference Details */}
+{/* Reference Details */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white">
+    Reference Details
+  </div>
+  <div className="card-body">
+    {referenceList && referenceList.length > 0 &&
+      referenceList.map((ref, idx) => {
+        const isEditingRef = editSection === `reference-${idx}`;
+        const editableRef = isEditingRef ? editableData : ref;
+
+        return (
+          <div key={idx} className="mb-3 border p-3 rounded">
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <strong>Reference Type {idx + 1}</strong>
+              {!isEditingRef ? (
+                <button
+                  className="btn btn-sm btn-warning"
+                  onClick={() => {
+                    setEditSection(`reference-${idx}`);
+                    setEditableData({ ...ref });
+                  }}
+                >
+                  Edit
+                </button>
+              ) : (
+                <div>
+                  <button
+                    className="btn btn-sm btn-success me-2"
+                    onClick={async () => {
+                      try {
+                        const payload = {
+                          customer_id,
+                          reference_type: idx + 1,
+                          full_name: editableData.full_name,
+                          phone_number: editableData.phone_number,
+                          relationship: Number(editableData.relationship),
+                        };
+                        const res = await axiosInstance.post(URL.UPDATE_REFERENCE_DETAILS, payload);
+                        toast.success(res.data.message || `Reference ${idx + 1} updated`);
+                        const fresh = await axiosInstance.get(URL.FULL_DETAILS, {
+                          params: { customer_id },
+                        });
+                        setData(fresh.data);
+                        setEditSection(null);
+                      } catch (err) {
+                        console.error(err);
+                        toast.error('Failed to update reference');
+                      }
+                    }}
+                  >
+                    Save
+                  </button>
+                  <button
+                    className="btn btn-sm btn-secondary"
+                    onClick={() => setEditSection(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="row">
+              {/* Relationship dropdown */}
+              <div className="col-md-4 mb-2">
+                <label>Relationship</label>
+                {isEditingRef ? (
+                  <select
+                    className="form-control"
+                    value={editableRef.relationship}
+                    onChange={(e) =>
+                      setEditableData((prev) => ({
+                        ...prev,
+                        relationship: e.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="1">Family Member</option>
+                    <option value="2">Friend</option>
+                    <option value="3">Colleague</option>
+                    <option value="4">Neighbor</option>
+                    <option value="5">Business Partner</option>
+                    <option value="6">Other</option>
+                  </select>
+                ) : (
+                  <input
+                    className="form-control"
+                    value={
+                      {
+                        1: 'Family Member',
+                        2: 'Friend',
+                        3: 'Colleague',
+                        4: 'Neighbor',
+                        5: 'Business Partner',
+                        6: 'Other',
+                      }[ref.relationship] || ''
+                    }
+                    disabled
+                  />
+                )}
               </div>
-            )}
-          </div>
-          <div className="card-body row">
-            {[
-              ['company_name', 'Company'],
-              ['hr_contact_number', 'Company Phone'],
-              ['monthly_income', 'Income'],
-              ['company_address', 'Company Address'],
-              ['office_landmark', 'Landmark'],
-              ['office_city_name', 'City'],
-              ['office_state_name', 'State'],
-              ['office_pin_code', 'Pincode'],
-            ].map(([key, label]) => (
-              <div className="col-md-6 mb-2" key={key}>
-                <label>{label}</label>
+
+              {/* Full Name */}
+              <div className="col-md-4 mb-2">
+                <label>Name</label>
                 <input
                   className="form-control"
-                  value={
-                    key === 'monthly_income'
-                      ? `₹${(isEditing('employment') ? editableData[key] : employmentDetails[key]).toLocaleString()}`
-                      : isEditing('employment')
-                      ? editableData[key]
-                      : employmentDetails[key]
+                  value={editableRef.full_name || ''}
+                  disabled={!isEditingRef}
+                  onChange={(e) =>
+                    setEditableData((prev) => ({
+                      ...prev,
+                      full_name: e.target.value,
+                    }))
                   }
-                  disabled={!isEditing('employment')}
-                  onChange={(e) => handleChange(key, e.target.value)}
                 />
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* Reference Details */}
-      {referenceList?.length > 0 && (
-        <div className="card mt-3">
-          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <span>Reference Details</span>
-            {!isEditing('reference') ? (
-              <button className="btn btn-sm btn-warning" onClick={() => {
-                setEditSection('reference');
-                setEditableData({ ...referenceList[0] }); // handle first for now
-              }}>Edit</button>
-            ) : (
-              <div>
-                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
-                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+              {/* Phone Number */}
+              <div className="col-md-4 mb-2">
+                <label>Phone Number</label>
+                <input
+                  className="form-control"
+                  value={editableRef.phone_number || ''}
+                  disabled={!isEditingRef}
+                  onChange={(e) =>
+                    setEditableData((prev) => ({
+                      ...prev,
+                      phone_number: e.target.value,
+                    }))
+                  }
+                />
               </div>
-            )}
+            </div>
           </div>
-          <div className="card-body row">
-            {referenceList.map((ref, idx) => (
-              <React.Fragment key={idx}>
-                {[
-                  ['reference_type_name', 'Reference Type'],
-                  ['full_name', 'Name'],
-                  ['phone_number', 'Phone Number'],
-                ].map(([key, label]) => (
-                  <div className="col-md-4 mb-2" key={key + idx}>
-                    <label>{label}</label>
-                    <input
-                      className="form-control"
-                      value={isEditing('reference') ? editableData[key] : ref[key]}
-                      disabled={!isEditing('reference')}
-                      onChange={(e) => handleChange(key, e.target.value)}
-                    />
-                  </div>
-                ))}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      )}
+        );
+      })}
+  </div>
+</div>
 
-      {/* Loan History (Static) */}
-      {loanList && (
-        <div className="card mt-3">
-          <div className="card-header bg-dark text-white">Loan History</div>
-          <div className="card-body table-responsive">
-            <table className="table table-bordered">
-              <thead>
-                <tr>
-                  <th>Loan ID</th>
-                  <th>Amount</th>
-                  <th>Disbursed Date</th>
-                  <th>ROI</th>
-                  <th>Tenure</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{loanList.loan_id}</td>
-                  <td>₹{loanList.loan_amount.toLocaleString()}</td>
-                  <td>{loanList.disbursed_date}</td>
-                  <td>{loanList.roi}%</td>
-                  <td>{loanList.tenure} months</td>
-                  <td>
-                    <span className={`badge ${loanList.status_name === 'Active' ? 'bg-success' : 'bg-secondary'}`}>
-                      {loanList.status_name}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {/* Loan History */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white">Loan History</div>
+  <div className="card-body table-responsive">
+    <table className="table table-bordered">
+      <thead>
+        <tr>
+          <th>Loan ID</th>
+          <th>Amount</th>
+          <th>Disbursed Date</th>
+          <th>ROI</th>
+          <th>Tenure</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{loanList?.loan_id || ''}</td>
+          <td>
+            ₹{loanList?.loan_amount ? loanList.loan_amount.toLocaleString() : '0'}
+          </td>
+          <td>{loanList?.disbursed_date || ''}</td>
+          <td>{loanList?.roi ? `${loanList.roi}%` : ''}</td>
+          <td>{loanList?.tenure ? `${loanList.tenure} months` : ''}</td>
+          <td>
+            <span
+              className={`badge ${
+                loanList?.status_name === 'Active'
+                  ? 'bg-success'
+                  : 'bg-secondary'
+              }`}
+            >
+              {loanList?.status_name || ''}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
       {/* Bank Details (Static for now) */}
       <div className="card mt-3">
@@ -477,7 +772,9 @@ const handleSave = async () => {
       </div>
     </div>
   </div>
+  
 )}
+    </div>
     </div>
   );
 };
