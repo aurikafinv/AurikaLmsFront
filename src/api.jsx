@@ -23,6 +23,10 @@ export const URL = {
       DOCUMENT_GET_ALL: `${baseUrl}/documents/get_all`,
       DISBURSAL_LIST: `${baseUrl}/disbursal/list`,
       DISBURSAL_VIEW: `${baseUrl}/disbursal/disbursal_view`,
+      COUNTS: `${baseUrl}/customer/status_counts`,
+      LOAN_REJECT: `${baseUrl}/loans/rejected`,
+
+
 
 
       GET_USER_LIST: `${baseUrl}/login/employees`,
