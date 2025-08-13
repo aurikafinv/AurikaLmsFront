@@ -38,6 +38,8 @@ export const URL = {
       ASSIGN_BULK_PRIVILEGE: `${baseUrl}/login/assign_bulk_privilege`,
 
 
+      GET_TODAY_EMI: `${baseUrl}/emi/emiYesterday`,
+
 
       
 };

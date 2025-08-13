@@ -43,6 +43,11 @@ const navigation = [
     href: "/OverDueList",
     icon: "bi bi-textarea-resize",
   },
+   {
+    title: "Today Emi Schedule",
+    href: "/TodayEmiSchedule",
+    icon: "bi bi-textarea-resize",
+  },
   {
     title: "Product",
     href: "/ProductList",
