@@ -12,6 +12,7 @@ import EmployeeView from "peday/EmployeeView.jsx";
 import LoanList from "peday/LoanList.jsx";
 import LoanView from "peday/LonaView.jsx";
 import OverdueList from "peday/OverdueList.jsx";
+import TodayEmiSchedule from "peday/TodayEmiSchedule.jsx";
 import Privilege from "peday/Privilege.jsx";
 import PrivilegeList from "peday/PrivilegeList.jsx";
 import ProductList from "peday/ProductList.jsx";
@@ -21,8 +22,6 @@ import { Navigate } from "react-router-dom";
 
 const FullLayout = lazy(() => import("../layouts/FullLayout.js"));
 
-
-/*****Routes******/
 
 const ThemeRoutes = [
 
@@ -44,6 +43,7 @@ const ThemeRoutes = [
       { path: "/EmployeeList", exact: true, element: <EmployeeList /> },
       { path: "/CreditUnderwriting", exact: true, element: <CreditUnderwriting /> },
       { path: "/OverdueList", exact: true, element: <OverdueList /> },
+      { path: "/TodayEmiSchedule", exact: true, element: <TodayEmiSchedule/> },
       { path: "/ProductList", exact: true, element: <ProductList /> },
       { path: "/RejectLoanList", exact: true, element: <RejectLoanList /> },
       { path: "/CustomerView", exact: true, element: <CustomerView /> },
@@ -58,55 +58,3 @@ const ThemeRoutes = [
 ];
 
 export default ThemeRoutes;
-
-
-// import { lazy } from "react";
-// import { Navigate } from "react-router-dom";
-
-// /**** Layouts ****/
-// const FullLayout = lazy(() => import("../layouts/FullLayout.js"));
-
-// /***** Pages ****/
-// const Login = lazy(() => import("../Login.js"));
-// const Starter = lazy(() => import("../peday/Starter.js"));
-// const About = lazy(() => import("../peday/About.js"));
-// const Alerts = lazy(() => import("../peday/Alerts"));
-// const Badges = lazy(() => import("../peday/Badges"));
-// const Buttons = lazy(() => import("../peday/Buttons"));
-// const Cards = lazy(() => import("../peday/Cards"));
-// const Grid = lazy(() => import("../peday/Grid"));
-// const Tables = lazy(() => import("../peday/Tables"));
-// const Forms = lazy(() => import("../peday/Forms"));
-// const Breadcrumbs = lazy(() => import("../peday/Breadcrumbs"));
-
-// const ThemeRoutes = [
-//   // Login route
-//   {
-//     path: "/login",
-//     element: <Login />,
-//   },
-//   {
-//     path: "/",
-//     element: <FullLayout />,
-//     children: [
-//       { path: "/", element: <Navigate to="/login" /> }, // 🔄 Changed to redirect to login
-//       { path: "/starter", exact: true, element: <Starter /> },
-//       { path: "/about", exact: true, element: <About /> },
-//       { path: "/alerts", exact: true, element: <Alerts /> },
-//       { path: "/badges", exact: true, element: <Badges /> },
-//       { path: "/buttons", exact: true, element: <Buttons /> },
-//       { path: "/cards", exact: true, element: <Cards /> },
-//       { path: "/grid", exact: true, element: <Grid /> },
-//       { path: "/table", exact: true, element: <Tables /> },
-//       { path: "/forms", exact: true, element: <Forms /> },
-//       { path: "/breadcrumbs", exact: true, element: <Breadcrumbs /> },
-//     ],
-//   },
-//   {
-//     path: "*",
-//     element: <Navigate to="/login" />,
-//   },
-// ];
-
-
-// export default ThemeRoutes;
