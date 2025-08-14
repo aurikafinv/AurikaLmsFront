@@ -27,7 +27,7 @@ export const URL = {
       LOAN_REJECT: `${baseUrl}/loans/rejected`,
 
 
-
+     UPDATE_BANK_DETAILS: `${baseUrl}/bank/update`,
 
       GET_USER_LIST: `${baseUrl}/login/employees`,
       GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,
