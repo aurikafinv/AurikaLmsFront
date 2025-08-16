@@ -15,6 +15,7 @@ import OverdueList from "peday/OverdueList.jsx";
 import TodayEmiSchedule from "peday/TodayEmiSchedule.jsx";
 import Privilege from "peday/Privilege.jsx";
 import PrivilegeList from "peday/PrivilegeList.jsx";
+import Payment from "peday/Payment.jsx";
 import ProductList from "peday/ProductList.jsx";
 import RejectLoanList from "peday/RejectedLoanList.jsx";
 import AddProduct from "peday/AddProduct.jsx";
@@ -49,6 +50,7 @@ const ThemeRoutes = [
       { path: "/TodayEmiSchedule", exact: true, element: <ProtectedRoute element={<TodayEmiSchedule />} privilegeKey="todayEmiTabView" /> },
       { path: "/ProductList", exact: true, element: <ProtectedRoute element={<ProductList />} privilegeKey="productTabView" /> },
       { path: "/RejectLoanList", exact: true, element: <ProtectedRoute element={<RejectLoanList />} privilegeKey="rejectTabView" /> },
+      { path: "/Payment", exact: true, element: <ProtectedRoute element={<Payment />} privilegeKey="paymentTabView" /> },
 
       // views (if you also want to protect these)
       { path: "/CustomerView", exact: true, element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },
@@ -56,6 +58,7 @@ const ThemeRoutes = [
       { path: "/DisbursementView", exact: true, element: <ProtectedRoute element={<DisbursementView />} privilegeKey="disbursementDetailsView" /> },
       { path: "/EmployeeView", exact: true, element: <ProtectedRoute element={<EmployeeView />} privilegeKey="employeeEdit" /> },
       { path: "/EmployeeForm", exact: true, element: <ProtectedRoute element={<EmployeeForm />} privilegeKey="addEmployeeTabView" /> },
+      
 
       // ONly for admin and super admin
       { path: "/Privilege", exact: true, element: <ProtectedRoute element={<Privilege />} privilegeKey="privilegeTabView" /> },
@@ -66,6 +69,8 @@ const ThemeRoutes = [
     ],
   },
 ];
+
+export default ThemeRoutes;
 // const ThemeRoutes = [
 
 //    {
@@ -100,4 +105,4 @@ const ThemeRoutes = [
 //   },
 // ];
 
-export default ThemeRoutes;
+// export default ThemeRoutes;

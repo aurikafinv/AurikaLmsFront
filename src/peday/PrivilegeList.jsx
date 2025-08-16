@@ -41,6 +41,7 @@ const getPrivilegeList = () => {
     disbursementTabView: !!privilege["3VJZ3DKS"],
     privilegeTabView: !!privilege["MJ7L3MGJ"],
     addEmployeeTabView: !!privilege["5VDYYIFJ"],
+    paymentTabView: !!privilege["FFHF26Q8"],
 
     
     productEdit: privilege["WDU2QSMM"] === 2,
