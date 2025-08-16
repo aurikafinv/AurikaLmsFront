@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '../request';
 import { URL } from '../api';
+import getPrivilegeList from "./PrivilegeList";
 
 const EmployeeList = () => {
   const [employees, setEmployees] = useState([]);
   const [filterType, setFilterType] = useState('');
   const [filterValue, setFilterValue] = useState('');
   const [status, setStatus] = useState('');
+    const privilegeList = getPrivilegeList();
 
   const fetchEmployees = async () => {
     try {
@@ -116,7 +118,9 @@ const EmployeeList = () => {
               <th>Phone</th>
               <th>Status</th>
               <th>Joining_Date</th>
+              {privilegeList.employeeEdit && (
               <th>Action</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -140,6 +144,7 @@ const EmployeeList = () => {
                     </span>
                   </td>
                   <td>{emp.create_date}</td>
+                  {privilegeList.employeeEdit && (
                    <td>
                     <button
                       className="btn btn-sm btn-primary"
@@ -150,6 +155,7 @@ const EmployeeList = () => {
                       Edit
                     </button>
                   </td>
+                  )}
                 </tr>
               ))
             ) : (

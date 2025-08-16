@@ -8,6 +8,7 @@ import {
 } from "reactstrap";
 import axiosInstance from '../request';
 import { URL } from '../api'; 
+import getPrivilegeList from "./PrivilegeList";
 
 const DisbursementList = () => {
   const [disbursements, setDisbursements] = useState([]);
@@ -18,6 +19,8 @@ const DisbursementList = () => {
   const [filterValue, setFilterValue] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const privilegeList = getPrivilegeList();
+
 
   // Format date as yyyy-MM-dd which your backend expects
   const formatDateForAPI = (dateString) => {
@@ -145,7 +148,9 @@ const fetchDisbursements = async (filters = {}) => {
                 <th>Status</th>
                 <th>Create Date</th>
                 <th>Update Date</th>
+                {privilegeList.disbursementDetailsView && (
                 <th>Action</th>
+                )}
               </tr>
             </thead>
 
@@ -181,7 +186,9 @@ const fetchDisbursements = async (filters = {}) => {
                         ? new Date(item.update_date).toLocaleDateString()
                         : "-"}
                     </td>
+                    {privilegeList.disbursementDetailsView && (
                     <td>
+                      
                       <button
                        className="btn btn-sm btn-primary me-2"
                        onClick={() =>
@@ -190,9 +197,8 @@ const fetchDisbursements = async (filters = {}) => {
                                   >
                             View
                             </button>
-
-                     
                     </td>
+                     )}
                   </tr>
                 ))
               ) : (
