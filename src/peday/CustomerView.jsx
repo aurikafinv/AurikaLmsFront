@@ -4,6 +4,7 @@ import axiosInstance from '../request';
 import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
+import getPrivilegeList from "./PrivilegeList";
 
 const occupationLabels = {
   1: 'Salaried',
@@ -34,7 +35,7 @@ const CustomerView = () => {
   const [editSection, setEditSection] = useState(null);
   const [editableData, setEditableData] = useState({});
 
-
+  const privilegeList = getPrivilegeList();
    // Document states
   const [documents, setDocuments] = useState({});
   const [showModal, setShowModal] = useState(false);
@@ -256,6 +257,7 @@ setData(fresh.data);
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Personal Details</span>
     {!isEditing('personal') ? (
+      privilegeList.personalDetailsEdit && (
       <button
         className="btn btn-sm btn-warning"
         onClick={() => {
@@ -265,6 +267,7 @@ setData(fresh.data);
       >
         Edit
       </button>
+      )
     ) : (
       <div>
         <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -382,11 +385,18 @@ setData(fresh.data);
       state: '',
       pin_code: '',
     };
+
+        const canEdit =
+      type === "Current"
+        ? privilegeList.currentAddressEdit
+        : privilegeList.permanenetAddressEdit;
+
   return (
     <div key={type} className="card mt-3">
       <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <span>{type} Address</span>
         {!isEditing(type) ? (
+          canEdit && (
           <button
             className="btn btn-sm btn-warning"
             onClick={() => {
@@ -396,6 +406,7 @@ setData(fresh.data);
           >
             Edit
           </button>
+          )
         ) : (
           <div>
             <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -439,6 +450,7 @@ setData(fresh.data);
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Professional Details</span>
     {!isEditing('employment') ? (
+      privilegeList.professionalDetailsEdit && (
       <button
         className="btn btn-sm btn-warning"
         onClick={() => {
@@ -448,6 +460,7 @@ setData(fresh.data);
       >
         Edit
       </button>
+      )
     ) : (
       <div>
         <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -513,6 +526,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
             <div className="d-flex justify-content-between align-items-center mb-2">
               <strong>Reference Type {idx + 1}</strong>
               {!isEditingRef ? (
+                privilegeList.referenceDetailsEdit && (
                 <button
                   className="btn btn-sm btn-warning"
                   onClick={() => {
@@ -522,6 +536,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                 >
                   Edit
                 </button>
+                )
               ) : (
                 <div>
                   <button
@@ -652,7 +667,9 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
           <th>ROI</th>
           <th>Tenure</th>
           <th>Status</th>
+          {privilegeList.loanDetailsView && (
           <th>Action</th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -675,6 +692,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
               {loanList?.status_name || ''}
             </span>
           </td>
+          {privilegeList.loanDetailsView && (
            <td>
                     <button
                       className="btn btn-sm btn-primary"
@@ -685,6 +703,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                       View
                     </button>
                   </td>
+          )}
         </tr>
       </tbody>
     </table>
@@ -696,6 +715,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Bank Details</span>
     {!isEditing('Bank') ? (
+      privilegeList.bankDetailsEdit && (
       <button
         className="btn btn-sm btn-warning"
         onClick={() => {
@@ -710,6 +730,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
       >
         Edit
       </button>
+      )
     ) : (
       <div>
         <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -794,12 +815,14 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                 docs.map((doc, index) => (
                   <li key={`${category}-${index}`} className="list-group-item">
                     {doc.document_name || category}
+                     {privilegeList.customerDocumentsView && (
                     <button
                       className="btn btn-sm btn-outline-primary float-end"
                       onClick={() => handleViewDocument(doc.document_url)}
                     >
                       View
                     </button>
+                     )}
                   </li>
                 ))
               )}

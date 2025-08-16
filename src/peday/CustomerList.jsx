@@ -123,9 +123,9 @@ const CustomerList = () => {
               <th>Pin Code</th>
               <th>Status</th>
               <th>Registration Date</th>
-               {privilegeList.customerDetailsView && (
+              {privilegeList.customerDetailsView && (
               <th>Action</th>
-               )}
+              )}
             </tr>
           </thead>
           <tbody>
@@ -141,16 +141,16 @@ const CustomerList = () => {
                 <td>{customer.pin_code || '-'}</td>
                 <td>{customer.status || '-'}</td>
                 <td>{customer.created_date || '-'}</td>
+                {privilegeList.customerDetailsView && (
                 <td>
-                   {privilegeList.customerDetailsView && (
                   <button
                     className="btn btn-sm btn-primary me-1"
                     onClick={() => handleViewClick(customer.customer_id)}
                   >
                     View
                   </button>
-                   )}
                 </td>
+                )}
               </tr>
             ))}
             {customers.length === 0 && (

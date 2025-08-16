@@ -18,15 +18,14 @@ import PrivilegeList from "peday/PrivilegeList.jsx";
 import ProductList from "peday/ProductList.jsx";
 import RejectLoanList from "peday/RejectedLoanList.jsx";
 import AddProduct from "peday/AddProduct.jsx";
+import ProtectedRoute from "./ProtectedRoute";
 import { lazy } from "react";
 import { Navigate } from "react-router-dom";
 
 const FullLayout = lazy(() => import("../layouts/FullLayout.js"));
 
-
 const ThemeRoutes = [
-
-   {
+  {
     path: "/login",
     element: <Login />,
   },
@@ -35,28 +34,70 @@ const ThemeRoutes = [
     element: <FullLayout />,
     children: [
       { path: "/", element: <Navigate to="/Login" /> },
+
+      // always accessible
       { path: "/Dashboard", exact: true, element: <Dashboard /> },
-      { path: "/CustomerList", exact: true, element: <CustomerList /> },
-      { path: "/LoanList", exact: true, element: <LoanList /> },
-      { path: "/CollectionList", exact: true, element: <CollectionList /> },
-      { path: "/EmployeeView", exact: true, element: <EmployeeView /> },
-      { path: "/DisbursementList", exact: true, element: <DisbursementList /> },
-      { path: "/EmployeeList", exact: true, element: <EmployeeList /> },
-      { path: "/CreditUnderwriting", exact: true, element: <CreditUnderwriting /> },
-      { path: "/OverdueList", exact: true, element: <OverdueList /> },
-      { path: "/TodayEmiSchedule", exact: true, element: <TodayEmiSchedule/> },
-      { path: "/ProductList", exact: true, element: <ProductList /> },
-      { path: "/RejectLoanList", exact: true, element: <RejectLoanList /> },
-      { path: "/CustomerView", exact: true, element: <CustomerView /> },
-      { path: "/LoanView", exact: true, element: <LoanView /> },
-      { path: "/DisbursementView", exact: true, element: <DisbursementView /> },
-      { path: "/EmployeeForm", exact: true, element: <EmployeeForm /> },
-      { path: "/Privilege", exact: true, element: <Privilege /> },
-      { path: "/PrivilegeList", exact: true, element: <PrivilegeList /> },
-      { path: "/AddProduct", exact: true, element: <AddProduct /> },
-      // { path: "/Login", exact: true, element: <Login /> },
+
+      // protected ones
+      { path: "/CustomerList", exact: true, element: <ProtectedRoute element={<CustomerList />} privilegeKey="customerTabView" /> },
+      { path: "/LoanList", exact: true, element: <ProtectedRoute element={<LoanList />} privilegeKey="loanTabView" /> },
+      { path: "/CollectionList", exact: true, element: <ProtectedRoute element={<CollectionList />} privilegeKey="collectionTabView" /> },
+      { path: "/DisbursementList", exact: true, element: <ProtectedRoute element={<DisbursementList />} privilegeKey="disbursementTabView" /> },
+      { path: "/EmployeeList", exact: true, element: <ProtectedRoute element={<EmployeeList />} privilegeKey="employeeTabView" /> },
+      { path: "/CreditUnderwriting", exact: true, element: <ProtectedRoute element={<CreditUnderwriting />} privilegeKey="creditTabView" /> },
+      { path: "/OverdueList", exact: true, element: <ProtectedRoute element={<OverdueList />} privilegeKey="overDewTabView" /> },
+      { path: "/TodayEmiSchedule", exact: true, element: <ProtectedRoute element={<TodayEmiSchedule />} privilegeKey="todayEmiTabView" /> },
+      { path: "/ProductList", exact: true, element: <ProtectedRoute element={<ProductList />} privilegeKey="productTabView" /> },
+      { path: "/RejectLoanList", exact: true, element: <ProtectedRoute element={<RejectLoanList />} privilegeKey="rejectTabView" /> },
+
+      // views (if you also want to protect these)
+      { path: "/CustomerView", exact: true, element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },
+      { path: "/LoanView", exact: true, element: <ProtectedRoute element={<LoanView />} privilegeKey="loanDetailsView" /> },
+      { path: "/DisbursementView", exact: true, element: <ProtectedRoute element={<DisbursementView />} privilegeKey="disbursementDetailsView" /> },
+      { path: "/EmployeeView", exact: true, element: <ProtectedRoute element={<EmployeeView />} privilegeKey="employeeEdit" /> },
+      { path: "/EmployeeForm", exact: true, element: <ProtectedRoute element={<EmployeeForm />} privilegeKey="addEmployeeTabView" /> },
+
+      // ONly for admin and super admin
+      { path: "/Privilege", exact: true, element: <ProtectedRoute element={<Privilege />} privilegeKey="privilegeTabView" /> },
+      
+
+      // add product
+      { path: "/AddProduct", exact: true, element: <ProtectedRoute element={<AddProduct />} privilegeKey="addProductView" /> },
     ],
   },
 ];
+// const ThemeRoutes = [
+
+//    {
+//     path: "/login",
+//     element: <Login />,
+//   },
+//   {
+//     path: "/",
+//     element: <FullLayout />,
+//     children: [
+//       { path: "/", element: <Navigate to="/Login" /> },
+//       { path: "/Dashboard", exact: true, element: <Dashboard /> },
+//       { path: "/CustomerList", exact: true, element: <CustomerList /> },
+//       { path: "/LoanList", exact: true, element: <LoanList /> },
+//       { path: "/CollectionList", exact: true, element: <CollectionList /> },
+//       { path: "/EmployeeView", exact: true, element: <EmployeeView /> },
+//       { path: "/DisbursementList", exact: true, element: <DisbursementList /> },
+//       { path: "/EmployeeList", exact: true, element: <EmployeeList /> },
+//       { path: "/CreditUnderwriting", exact: true, element: <CreditUnderwriting /> },
+//       { path: "/OverdueList", exact: true, element: <OverdueList /> },
+//       { path: "/TodayEmiSchedule", exact: true, element: <TodayEmiSchedule/> },
+//       { path: "/ProductList", exact: true, element: <ProductList /> },
+//       { path: "/RejectLoanList", exact: true, element: <RejectLoanList /> },
+//       { path: "/CustomerView", exact: true, element: <CustomerView /> },
+//       { path: "/LoanView", exact: true, element: <LoanView /> },
+//       { path: "/DisbursementView", exact: true, element: <DisbursementView /> },
+//       { path: "/EmployeeForm", exact: true, element: <EmployeeForm /> },
+//       { path: "/Privilege", exact: true, element: <Privilege /> },
+//       // { path: "/PrivilegeList", exact: true, element: <PrivilegeList /> },
+//       { path: "/AddProduct", exact: true, element: <AddProduct /> },
+//     ],
+//   },
+// ];
 
 export default ThemeRoutes;

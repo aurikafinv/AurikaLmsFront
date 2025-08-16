@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { URL } from '../api';
 import axiosInstance from '../request';
+import getPrivilegeList from "./PrivilegeList";
 
 const LoanList = () => {
   const [loans, setLoans] = useState([]);
@@ -8,6 +9,8 @@ const LoanList = () => {
   const [filterValue, setFilterValue] = useState('');
   const [disbursedDate, setDisbursedDate] = useState('');
   const [status, setStatus] = useState('');
+
+  const privilegeList = getPrivilegeList();
 
   const fetchLoans = async () => {
     try {
@@ -130,7 +133,9 @@ const LoanList = () => {
               <th>Interest</th>
               <th>Disbursed Date</th>
               <th>Status</th>
+              {privilegeList.loanDetailsView && (
               <th>Action</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -158,6 +163,7 @@ const LoanList = () => {
                       {loan.status_name}
                     </span>
                   </td>
+                  {privilegeList.loanDetailsView && (
                   <td>
                     <button
                       className="btn btn-sm btn-primary"
@@ -167,7 +173,9 @@ const LoanList = () => {
                     >
                       View
                     </button>
+                   
                   </td>
+              )}
                 </tr>
               ))
             ) : (
