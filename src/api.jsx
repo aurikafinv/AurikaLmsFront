@@ -28,6 +28,9 @@ export const URL = {
 
 
      UPDATE_BANK_DETAILS: `${baseUrl}/bank/update`,
+     PRODUCT_LIST: `${baseUrl}/products/details`,
+     PRODUCT_CREATE: `${baseUrl}/products/create`,
+     PRODUCT_CREATE: `${baseUrl}/products/create`,
 
       GET_USER_LIST: `${baseUrl}/login/employees`,
       GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,

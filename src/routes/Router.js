@@ -17,6 +17,7 @@ import Privilege from "peday/Privilege.jsx";
 import PrivilegeList from "peday/PrivilegeList.jsx";
 import ProductList from "peday/ProductList.jsx";
 import RejectLoanList from "peday/RejectedLoanList.jsx";
+import AddProduct from "peday/AddProduct.jsx";
 import { lazy } from "react";
 import { Navigate } from "react-router-dom";
 
@@ -52,6 +53,7 @@ const ThemeRoutes = [
       { path: "/EmployeeForm", exact: true, element: <EmployeeForm /> },
       { path: "/Privilege", exact: true, element: <Privilege /> },
       { path: "/PrivilegeList", exact: true, element: <PrivilegeList /> },
+      { path: "/AddProduct", exact: true, element: <AddProduct /> },
       // { path: "/Login", exact: true, element: <Login /> },
     ],
   },
