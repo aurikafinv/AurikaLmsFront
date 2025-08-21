@@ -8,6 +8,7 @@ import {
 } from "reactstrap";
 import axiosInstance from "../request";
 import { URL } from "../api";
+import getPrivilegeList from "./PrivilegeList";
 
 const CollectionList = () => {
   const [collections, setCollections] = useState([]);
@@ -17,6 +18,8 @@ const CollectionList = () => {
   const [filterValue, setFilterValue] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const privilegeList = getPrivilegeList();
+
 
   const formatDateForAPI = (dateString) => {
     if (!dateString) return "";
@@ -144,7 +147,9 @@ const CollectionList = () => {
                 <th>Mode</th>
                 <th>Extra</th>
                 <th>Refund</th>
+                {privilegeList.loanDetailsView && (
                 <th>Action</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -161,7 +166,9 @@ const CollectionList = () => {
                   <td>{item.tran_type_value || "-"}</td>
                   <td>{item.extra_amount ?? 0}</td>
                   <td>{item.refunded_amount ?? 0}</td>
+                  {privilegeList.loanDetailsView && (
                   <td>
+                
                     <button
                       className="btn btn-sm btn-primary"
                       onClick={() =>
@@ -171,6 +178,7 @@ const CollectionList = () => {
                       View
                     </button>
                   </td>
+                  )}
                 </tr>
               ))}
 

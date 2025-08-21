@@ -27,9 +27,12 @@ export const URL = {
       LOAN_REJECT: `${baseUrl}/loans/rejected`,
 
 
+     UPDATE_BANK_DETAILS: `${baseUrl}/bank/update`,
+     PRODUCT_LIST: `${baseUrl}/products/details`,
+     PRODUCT_CREATE: `${baseUrl}/products/create`,
+     PRODUCT_CREATE: `${baseUrl}/products/create`,
 
-
-      GET_USER_LIST: `${baseUrl}/login/employees`,
+      GET_USER_LIST: `${baseUrl}/login/users`,
       GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,
       USER_PRIVILEGE:`${baseUrl}/privilege/get_user_privilege`,
       SET_TITLE: `${baseUrl}/privilege/add_title`,

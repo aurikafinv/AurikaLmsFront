@@ -13,11 +13,13 @@ import {
 } from "reactstrap";
 import { ReactComponent as LogoWhite } from "../assets/images/logos/pedaylogowhite.svg";
 import user1 from "../assets/images/users/user1.jpg";
+import getPrivilegeList from "../peday/PrivilegeList";
 
 const Header = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
   const navigate = useNavigate();
+  const privilegeList = getPrivilegeList();
 
   const toggle = () => setDropdownOpen((prevState) => !prevState);
   const Handletoggle = () => setIsOpen(!isOpen);
@@ -80,8 +82,12 @@ const Header = () => {
             <DropdownItem header>Hello, {username}</DropdownItem>
             <DropdownItem>Edit Profile</DropdownItem>
             <DropdownItem divider />
+            {privilegeList.privilegeTabView && (
             <DropdownItem onClick={() => navigate("/Privilege")}>Privilege</DropdownItem>
+            )}
+             {privilegeList.addEmployeeTabView && (
             <DropdownItem onClick={() => navigate("/employeeform")}>Add Employee</DropdownItem>
+             )}
             <DropdownItem onClick={handleLogout}>Logout</DropdownItem>
           </DropdownMenu>
         </Dropdown>

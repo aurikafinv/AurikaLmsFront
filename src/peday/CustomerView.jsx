@@ -4,6 +4,7 @@ import axiosInstance from '../request';
 import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
+import getPrivilegeList from "./PrivilegeList";
 
 
 const occupationLabels = {
@@ -37,7 +38,7 @@ const CustomerView = () => {
   const [cibilReport, setCibilReport] = useState("");
 const [showCibilModal, setShowCibilModal] = useState(false);
 
-
+  const privilegeList = getPrivilegeList();
    // Document states
   const [documents, setDocuments] = useState({});
   const [showModal, setShowModal] = useState(false);
@@ -137,13 +138,19 @@ case 'Permanent':
    toast.success(res.data.message || `${editSection} address updated`);
   break;
 
-      case 'bank':
-        res = await axiosInstance.post(URL.UPDATE_BANK_DETAILS, {
-          customer_id,
-          ...editableData,
-        });
-        toast.success(res.data.message || 'Bank details updated');
-        break;
+     case 'Bank':
+  const currentAcc = data.bankList?.[0]?.account_number;
+
+  res = await axiosInstance.post(URL.UPDATE_BANK_DETAILS, {
+    customerId: Number(customer_id),
+    accountNumber: Number(currentAcc),
+    newAccountNumber: Number(editableData.account_number || currentAcc), // use edited, else same as current
+    ifscCode: editableData.ifsc_code || data.bankList?.[0]?.ifsc_code
+  });
+  
+  toast.success(res.data.message || 'Bank details updated');
+  break;
+
 
       default:
         return;
@@ -226,11 +233,8 @@ setData(fresh.data);
         tenure: '',
         status_name: ''
       },
-      bankdetails: d.bankdetails || {
-        account_number: '',
-        ifsc: '',
-        bank_name: ''
-      }
+       bankList: d.bankList || []
+      
     });
         await fetchDocuments();
       } catch (err) {
@@ -269,6 +273,7 @@ setData(fresh.data);
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Personal Details</span>
     {!isEditing('personal') ? (
+      privilegeList.personalDetailsEdit && (
       <button
         className="btn btn-sm btn-warning"
         onClick={() => {
@@ -278,6 +283,7 @@ setData(fresh.data);
       >
         Edit
       </button>
+      )
     ) : (
       <div>
         <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -395,11 +401,18 @@ setData(fresh.data);
       state: '',
       pin_code: '',
     };
+
+        const canEdit =
+      type === "Current"
+        ? privilegeList.currentAddressEdit
+        : privilegeList.permanenetAddressEdit;
+
   return (
     <div key={type} className="card mt-3">
       <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <span>{type} Address</span>
         {!isEditing(type) ? (
+          canEdit && (
           <button
             className="btn btn-sm btn-warning"
             onClick={() => {
@@ -409,6 +422,7 @@ setData(fresh.data);
           >
             Edit
           </button>
+          )
         ) : (
           <div>
             <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -452,6 +466,7 @@ setData(fresh.data);
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Professional Details</span>
     {!isEditing('employment') ? (
+      privilegeList.professionalDetailsEdit && (
       <button
         className="btn btn-sm btn-warning"
         onClick={() => {
@@ -461,6 +476,7 @@ setData(fresh.data);
       >
         Edit
       </button>
+      )
     ) : (
       <div>
         <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -526,6 +542,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
             <div className="d-flex justify-content-between align-items-center mb-2">
               <strong>Reference Type {idx + 1}</strong>
               {!isEditingRef ? (
+                privilegeList.referenceDetailsEdit && (
                 <button
                   className="btn btn-sm btn-warning"
                   onClick={() => {
@@ -535,6 +552,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                 >
                   Edit
                 </button>
+                )
               ) : (
                 <div>
                   <button
@@ -663,6 +681,9 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
           <th>ROI</th>
           <th>Tenure</th>
           <th>Status</th>
+          {privilegeList.loanDetailsView && (
+          <th>Action</th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -685,6 +706,18 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
               {loanList?.status_name || ''}
             </span>
           </td>
+          {privilegeList.loanDetailsView && (
+           <td>
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={() =>
+                        (window.location.href = `#/LoanView?loanId=${loanList?.loan_id}`)
+                      }
+                    >
+                      View
+                    </button>
+                  </td>
+          )}
         </tr>
       </tbody>
     </table>
@@ -721,6 +754,101 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
           </div>
         </div>
       </div>
+
+
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Bank Details</span>
+    {!isEditing('Bank') ? (
+      privilegeList.bankDetailsEdit && (
+      <button
+        className="btn btn-sm btn-warning"
+        onClick={() => {
+          const defaultBank = (data.bankList && data.bankList[0]) || {};
+          setEditableData({
+            account_number: defaultBank.account_number || "",
+            ifsc_code: defaultBank.ifsc_code || "",
+            bank_name: defaultBank.bank_name || ""
+          });
+          setEditSection('Bank');
+        }}
+      >
+        Edit
+      </button>
+      )
+    ) : (
+      <div>
+        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          className="btn btn-sm btn-secondary"
+          onClick={() => setEditSection(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    )}
+  </div>
+  <div className="card-body row">
+    <div className="col-md-6 mb-2">
+      <label>Account No.</label>
+      <input
+        className="form-control"
+        value={
+          isEditing('Bank')
+            ? editableData.account_number || ""
+            : (data.bankList && data.bankList[0]?.account_number) || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            account_number: e.target.value
+          }))
+        }
+        disabled={!isEditing('Bank')}
+      />
+    </div>
+    <div className="col-md-6 mb-2">
+      <label>IFSC Code</label>
+      <input
+        className="form-control"
+        value={
+          isEditing('Bank')
+            ? editableData.ifsc_code || ""
+            : (data.bankList && data.bankList[0]?.ifsc_code) || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            ifsc_code: e.target.value
+          }))
+        }
+        disabled={!isEditing('Bank')}
+      />
+    </div>
+    <div className="col-md-6 mb-2">
+      <label>Bank Name</label>
+      <input
+        className="form-control"
+        value={
+          isEditing('Bank')
+            ? editableData.bank_name || ""
+            : (data.bankList && data.bankList[0]?.bank_name) || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            bank_name: e.target.value
+          }))
+        }
+        disabled
+      />
+    </div>
+  </div>
+</div>
+
+
       {/* Uploaded Documents */}
       {/* Uploaded Documents */}
       <div className="card mt-3 mb-5">
@@ -732,12 +860,14 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                 docs.map((doc, index) => (
                   <li key={`${category}-${index}`} className="list-group-item">
                     {doc.document_name || category}
+                     {privilegeList.customerDocumentsView && (
                     <button
                       className="btn btn-sm btn-outline-primary float-end"
                       onClick={() => handleViewDocument(doc.document_url)}
                     >
                       View
                     </button>
+                     )}
                   </li>
                 ))
               )}

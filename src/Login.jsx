@@ -42,7 +42,7 @@ const Login = () => {
        // allow time for toast to show
 
     } catch (err) {
-      const msg = err.response?.data?.message || "Invalid credentials";
+      const msg = err.response?.data?.message || err.response?.data?.error ||  "Invalid credentials";
       toast.error(msg, { position: "top-center" });
       setError(msg);
     }
