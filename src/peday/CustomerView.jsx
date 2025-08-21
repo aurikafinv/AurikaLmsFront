@@ -6,6 +6,7 @@ import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import getPrivilegeList from "./PrivilegeList";
 
+
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -34,6 +35,8 @@ const CustomerView = () => {
   const [loading, setLoading] = useState(true);
   const [editSection, setEditSection] = useState(null);
   const [editableData, setEditableData] = useState({});
+  const [cibilReport, setCibilReport] = useState("");
+const [showCibilModal, setShowCibilModal] = useState(false);
 
   const privilegeList = getPrivilegeList();
    // Document states
@@ -45,6 +48,19 @@ const CustomerView = () => {
   const handleZoomIn = () => setZoomLevel(prev => prev + 0.1);
   const handleZoomOut = () => setZoomLevel(prev => Math.max(0.5, prev - 0.1));
   const handleZoomReset = () => setZoomLevel(1);
+
+  const fetchCibilReport = async () => {
+  try {
+    const res = await axiosInstance.get(URL.CIBIL_VIEW, {
+  params: { customer_id },
+});
+    setCibilReport(res.data);
+    setShowCibilModal(true);
+  } catch (err) {
+    console.error("Failed to fetch CIBIL report", err);
+    toast.error("Unable to load CIBIL report");
+  }
+};
 
 
     const fetchDocuments = async () => {
@@ -615,7 +631,6 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
                   />
                 )}
               </div>
-
               {/* Full Name */}
               <div className="col-md-4 mb-2">
                 <label>Name</label>
@@ -653,7 +668,6 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
       })}
   </div>
 </div>
-
       {/* Loan History */}
 <div className="card mt-3">
   <div className="card-header bg-dark text-white">Loan History</div>
@@ -709,6 +723,37 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
     </table>
   </div>
 </div>
+      {/* Bank Details (Static for now) */}
+      <div className="card mt-3">
+        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Bank Details</span>
+            {!isEditing('Bank') ? (
+              <button className="btn btn-sm btn-warning" onClick={() => {
+                setEditSection('Bank');
+                setEditableData({ ...bankdetails });
+              }}>Edit</button>
+            ) : (
+              <div>
+                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
+                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
+              </div>
+            )}
+          </div>
+        <div className="card-body row">
+          <div className="col-md-6 mb-2">
+            <label>Account No.</label>
+            <input className="form-control" value={"123456789"} disabled />
+          </div>
+          <div className="col-md-6 mb-2">
+            <label>IFSC Code</label>
+            <input className="form-control" value={"BARBOJASPUR"} disabled />
+          </div>
+          <div className="col-md-6 mb-2">
+            <label>Bank Name</label>
+            <input className="form-control" value={"Bank of baroda"} disabled />
+          </div>
+        </div>
+      </div>
 
 
 <div className="card mt-3">
@@ -832,7 +877,116 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
           )}
         </div>
       </div>
+  {/* Third Party Report Section */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white">
+    Third Party Report
+  </div>
+  <div className="card-body">
+    {/* CIBIL Report row */}
+    <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
+      <span>CIBIL Report</span>
+      <button
+        className="btn btn-sm btn-primary"
+        onClick={async () => {
+          try {
+           const res = await axiosInstance.get(URL.CIBIL_VIEW, {
+            params: { customer_id },
+            });
+            setSelectedDocUrl("data:text/html," + encodeURIComponent(res.data));
+            setShowModal(true);
+          } catch (err) {
+            console.error(err);
+            toast.error("CIBIL report not present");
+          }
+        }}
+      >
+        View
+      </button>
+    </div>
 
+
+    {/* OneMoney Report row */}
+    <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
+      <span>OneMoney Report</span>
+      <button
+        className="btn btn-sm btn-primary"
+        onClick={async () => {
+          try {
+           const res = await axiosInstance.get(URL.ONEMONEY_VIEW, {
+            params: { customer_id },
+            });
+            setSelectedDocUrl("data:text/html," + encodeURIComponent(res.data));
+            setShowModal(true);
+          } catch (err) {
+            console.error(err);
+            toast.error("CIBIL report not present");
+          }
+        }}
+      >
+        View
+      </button>
+    </div>
+
+    {/* Digilocker Report row */}
+    <div className="d-flex justify-content-between align-items-center border p-2 rounded">
+      <span>Digilocker Report</span>
+      <button
+        className="btn btn-sm btn-primary"
+        onClick={async () => {
+          try {
+           const res = await axiosInstance.get(URL.DIGILOCKER_VIEW, {
+             params: { customer_id },
+             });
+            setSelectedDocUrl("data:text/html," + encodeURIComponent(res.data));
+            setShowModal(true);
+          } catch (err) {
+            console.error(err);
+            toast.error("Digilocker report not present");
+          }
+        }}
+      >
+        View
+      </button>
+    </div>
+  </div>
+</div>
+
+
+{/* CIBIL Report Modal */}
+{showModal && (
+  <div
+    className="modal fade show"
+    style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+    onClick={() => setShowModal(false)}
+  >
+    <div className="modal-dialog modal-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">CIBIL Report</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowModal(false)}
+          ></button>
+        </div>
+        <div className="modal-body" style={{ height: "80vh", overflow: "auto" }}>
+          {selectedDocUrl ? (
+            <iframe
+              src={selectedDocUrl}
+              title="CIBIL Report"
+              width="100%"
+              height="100%"
+              style={{ border: "none" }}
+            ></iframe>
+          ) : (
+            <p>No CIBIL report available</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
       {/* Modal to view document */}
      {showModal && (
   <div

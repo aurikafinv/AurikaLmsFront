@@ -3,17 +3,14 @@ import React, { useEffect, useState } from 'react';
 import axiosInstance from '../request';
 import { URL } from '../api'; 
 
-
 const RejectLoanList = () => {
   const [rejectedLoans, setRejectedLoans] = useState([]);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     const fetchRejectedLoans = async () => {
       try {
         const response = await axiosInstance.get(URL.LOAN_REJECT)
         // ✅ This should call your new backend endpoint
-
         const formattedData = response.data.map((loan) => ({
           id: loan.loan_id,
           customerName: loan.borrower_name || 'N/A',
@@ -23,7 +20,6 @@ const RejectLoanList = () => {
           appliedDate: loan.create_date || 'N/A',
           status: loan.status_name || 'N/A',
         }));
-
         setRejectedLoans(formattedData);
       } catch (error) {
         console.error('Error fetching rejected loans:', error);
@@ -31,14 +27,11 @@ const RejectLoanList = () => {
         setLoading(false);
       }
     };
-
     fetchRejectedLoans();
   }, []);
-
   if (loading) {
     return <div className="container">Loading...</div>;
   }
-
   return (
     <div className="container">
       <h3 className="mb-4">Rejected Loan Applications</h3>
