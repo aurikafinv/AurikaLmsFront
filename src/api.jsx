@@ -36,9 +36,13 @@ export const URL = {
       SET_SUBTITLE: `${baseUrl}/privilege/add_subtitle`,
       UPDATE_USER_PRIVILEGE: `${baseUrl}/privilege/update_privilege`,
       ASSIGN_BULK_PRIVILEGE: `${baseUrl}/login/assign_bulk_privilege`,
-
-
       GET_TODAY_EMI: `${baseUrl}/emi/emiYesterday`,
+      CIBIL_VIEW: `${baseUrl}/jsonReport/cibilView`,
+      DIGILOCKER_VIEW: `${baseUrl}/jsonReport/digilockerView`,
+      ONEMONEY_VIEW: `${baseUrl}/jsonReport/oneMoneySalaryView`,
+
+
+
 
 
       
