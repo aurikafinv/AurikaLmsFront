@@ -75,6 +75,37 @@ const [showCibilModal, setShowCibilModal] = useState(false);
     }
   };
 
+  const [modal, setModal] = useState({
+  show: false,
+  title: '',
+  contentUrl: '',
+});
+
+
+// For CIBIL / Digilocker / OneMoney
+const openReportModal = async (title, url) => {
+  try {
+    const res = await axiosInstance.get(url, { params: { customer_id } });
+    setModal({
+      show: true,
+      title,
+      contentUrl: "data:text/html," + encodeURIComponent(res.data),
+    });
+  } catch (err) {
+    toast.error(`${title} not present`);
+  }
+};
+
+// For document view
+const openDocumentModal = (title, docUrl) => {
+  setModal({
+    show: true,
+    title,
+    contentUrl: docUrl,
+  });
+};
+
+
 
    const handleViewDocument = (docUrl) => {
     setSelectedDocUrl(docUrl);
@@ -953,40 +984,45 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
 </div>
 
 
-{/* CIBIL Report Modal */}
-{showModal && (
+
+
+{modal.show && (
   <div
     className="modal fade show"
     style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
-    onClick={() => setShowModal(false)}
+    onClick={() => setModal({ ...modal, show: false })}
   >
     <div className="modal-dialog modal-xl" onClick={(e) => e.stopPropagation()}>
       <div className="modal-content">
         <div className="modal-header">
-          <h5 className="modal-title">CIBIL Report</h5>
-          <button
-            type="button"
-            className="btn-close"
-            onClick={() => setShowModal(false)}
-          ></button>
+          <h5 className="modal-title">{modal.title}</h5>
+          <div>
+            <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomOut}>-</button>
+            <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomIn}>+</button>
+            <button className="btn btn-sm btn-outline-secondary me-3" onClick={handleZoomReset}>Reset</button>
+            <button type="button" className="btn-close" onClick={() => setModal({ ...modal, show: false })}></button>
+          </div>
         </div>
         <div className="modal-body" style={{ height: "80vh", overflow: "auto" }}>
-          {selectedDocUrl ? (
-            <iframe
-              src={selectedDocUrl}
-              title="CIBIL Report"
-              width="100%"
-              height="100%"
-              style={{ border: "none" }}
-            ></iframe>
+          {modal.contentUrl ? (
+            <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
+              <iframe
+                src={modal.contentUrl}
+                title={modal.title}
+                width="100%"
+                height="100%"
+                style={{ border: "none" }}
+              />
+            </div>
           ) : (
-            <p>No CIBIL report available</p>
+            <p>No content available</p>
           )}
         </div>
       </div>
     </div>
   </div>
 )}
+
       {/* Modal to view document */}
      {showModal && (
   <div
