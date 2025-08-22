@@ -38,40 +38,50 @@ const isEditing = (section) => editSection === section;
     }
   }, [loanId]);
 
-   const handleSave = async () => {
-    if (!editableData.comment?.trim()) {
-      toast.error("Please write a comment before updating.", {
-        position: "top-right",
-      });
-      return;
+  const handleSave = async () => {
+  if (!editableData.comment?.trim()) {
+    toast.error("Please write a comment before updating.", {
+      position: "top-right",
+    });
+    return;
+  }
+
+  try {
+    const userId = localStorage.getItem("userId");
+
+    // Build payload dynamically
+    const payload = {
+      customer_id: loan.customerId,
+      loan_id: loan.partnerLoanId,
+      comment: editableData.comment,
+      comment_by: Number(userId),
+    };
+
+    // ✅ Add only if user changed these
+    if (editableData.loan_status) {
+      payload.loan_status = Number(editableData.loan_status);
+    }
+    if (editableData.disbursal_status) {
+      payload.disbursal_status = Number(editableData.disbursal_status);
     }
 
-    try {
-      const userId = localStorage.getItem("user_id");
-      const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, {
-        customer_id: loan.customerId,
-        loan_id: loan.partnerLoanId,
-        loan_status: Number(editableData.loan_status),
-        disbursal_status: Number(editableData.disbursal_status),
-        comment: editableData.comment,
-        comment_by: Number(userId),
-      });
+    const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, payload);
 
-      toast.success(res.data.message || "Status updated successfully", {
-        position: "top-right",
-      });
-      setEditSection(null);
+    toast.success(res.data.message || "Status updated successfully", {
+      position: "top-right",
+    });
+    setEditSection(null);
 
-      // ✅ Refresh loan details after update
-      fetchLoanDetails(loan.partnerLoanId);
-    } catch (error) {
-      console.error("Failed to update loan status", error);
-      toast.error(
-        error.response?.data?.message || "Failed to update loan status",
-        { position: "top-right" }
-      );
-    }
-  };
+    fetchLoanDetails(loan.partnerLoanId); // refresh
+  } catch (error) {
+    console.error("Failed to update loan status", error);
+    toast.error(
+      error.response?.data?.message || "Failed to update loan status",
+      { position: "top-right" }
+    );
+  }
+};
+
 
 
   const fetchLoanDetails = async (loanId) => {

@@ -47,6 +47,11 @@ export const URL = {
       ONEMONEY_VIEW: `${baseUrl}/jsonReport/oneMoneySalaryView`,
 
 
+      PAYMENT_LINK: `${baseUrl}/payin/create-link`,
+      PAYMENTS: `${baseUrl}/payments/adjust`,
+      COMMENT_ADD: `${baseUrl}/comment/add`,
+
+
 
 
 
