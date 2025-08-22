@@ -51,7 +51,8 @@ const getPrivilegeList = () => {
     permanenetAddressEdit: privilege["JREC9IAE"] === 2,
     referenceDetailsEdit: privilege["IENCF259"] === 2,
     professionalDetailsEdit: privilege["O91UNDIA"] === 2,
-    bankDetailsEdit: privilege["WJ1TNNKX"] === 2
+    bankDetailsEdit: privilege["WJ1TNNKX"] === 2,
+    statusEdit: privilege["9V12O7ZU"] === 2
 
 
 

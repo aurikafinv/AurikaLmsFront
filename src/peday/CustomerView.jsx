@@ -151,6 +151,26 @@ case 'Permanent':
   toast.success(res.data.message || 'Bank details updated');
   break;
 
+  case "Status":
+  if (!editableData.comment) {
+    toast.error("Please add a comment before saving status");
+    return;
+  }
+
+  const userId = localStorage.getItem("user_id"); // logged-in user id
+  res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, {
+    customer_id,
+    customer_status: Number(editableData.customer_status),
+    loan_status: Number(editableData.loan_status),
+    disbursal_status: Number(editableData.disbursal_status),
+    comment: editableData.comment,
+    comment_by: Number(userId),
+  });
+
+  toast.success(res.data.message || "Statuses updated successfully");
+  break;
+
+
 
       default:
         return;
@@ -225,14 +245,7 @@ setData(fresh.data);
         ? d.referenceList
         : [{ reference_type_name: '', full_name: '', phone_number: '' }],
       addressList: d.addressList || [],
-      loanList: d.loanList || {
-        loan_id: '',
-        loan_amount: '',
-        disbursed_date: '',
-        roi: '',
-        tenure: '',
-        status_name: ''
-      },
+  loanList: Array.isArray(d.loanList) ? d.loanList : [],
        bankList: d.bankList || []
       
     });
@@ -669,6 +682,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
   </div>
 </div>
       {/* Loan History */}
+      {/* Loan History */}
 <div className="card mt-3">
   <div className="card-header bg-dark text-white">Loan History</div>
   <div className="card-body table-responsive">
@@ -681,81 +695,59 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
           <th>ROI</th>
           <th>Tenure</th>
           <th>Status</th>
-          {privilegeList.loanDetailsView && (
-          <th>Action</th>
-          )}
+          {privilegeList.loanDetailsView && <th>Action</th>}
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>{loanList?.loan_id || ''}</td>
-          <td>
-            ₹{loanList?.loan_amount ? loanList.loan_amount.toLocaleString() : '0'}
-          </td>
-          <td>{loanList?.disbursed_date || ''}</td>
-          <td>{loanList?.roi ? `${loanList.roi}%` : ''}</td>
-          <td>{loanList?.tenure ? `${loanList.tenure} months` : ''}</td>
-          <td>
-            <span
-              className={`badge ${
-                loanList?.status_name === 'Active'
-                  ? 'bg-success'
-                  : 'bg-secondary'
-              }`}
-            >
-              {loanList?.status_name || ''}
-            </span>
-          </td>
-          {privilegeList.loanDetailsView && (
-           <td>
-                    <button
-                      className="btn btn-sm btn-primary"
-                      onClick={() =>
-                        (window.location.href = `#/LoanView?loanId=${loanList?.loan_id}`)
-                      }
-                    >
-                      View
-                    </button>
-                  </td>
-          )}
-        </tr>
+        {loanList?.length > 0 ? (
+          loanList.map((loan) => (
+            <tr key={loan.loan_id}>
+              <td>{loan.loan_id}</td>
+              <td>₹{loan.loan_amount ? loan.loan_amount.toLocaleString() : "0"}</td>
+              <td>{loan.disbursed_date || ""}</td>
+              <td>{loan.roi ? `${loan.roi}%` : ""}</td>
+              <td>{loan.tenure ? `${loan.tenure} months` : ""}</td>
+              <td>
+                <span
+                  className={`badge ${
+                    loan.status_name === "Active"
+                      ? "bg-success"
+                      : loan.status_name === "Closed"
+                      ? "bg-primary"
+                      : "bg-secondary"
+                  }`}
+                >
+                  {loan.status_name || ""}
+                </span>
+              </td>
+              {privilegeList.loanDetailsView && (
+                <td>
+                  <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() =>
+                      (window.location.href = `#/LoanView?loanId=${loan.loan_id}`)
+                    }
+                  >
+                    View
+                  </button>
+                </td>
+              )}
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="7" className="text-center text-muted">
+              No Loan History Found
+            </td>
+          </tr>
+        )}
       </tbody>
     </table>
   </div>
 </div>
-      {/* Bank Details (Static for now) */}
-      <div className="card mt-3">
-        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <span>Bank Details</span>
-            {!isEditing('Bank') ? (
-              <button className="btn btn-sm btn-warning" onClick={() => {
-                setEditSection('Bank');
-                setEditableData({ ...bankdetails });
-              }}>Edit</button>
-            ) : (
-              <div>
-                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>Save</button>
-                <button className="btn btn-sm btn-secondary" onClick={() => setEditSection(null)}>Cancel</button>
-              </div>
-            )}
-          </div>
-        <div className="card-body row">
-          <div className="col-md-6 mb-2">
-            <label>Account No.</label>
-            <input className="form-control" value={"123456789"} disabled />
-          </div>
-          <div className="col-md-6 mb-2">
-            <label>IFSC Code</label>
-            <input className="form-control" value={"BARBOJASPUR"} disabled />
-          </div>
-          <div className="col-md-6 mb-2">
-            <label>Bank Name</label>
-            <input className="form-control" value={"Bank of baroda"} disabled />
-          </div>
-        </div>
-      </div>
 
 
+      {/* Bank Details  */}
 <div className="card mt-3">
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Bank Details</span>
@@ -849,7 +841,85 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
 </div>
 
 
-      {/* Uploaded Documents */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Status Management</span>
+    {!isEditing("Status") ? (
+      privilegeList.statusEdit && (
+        <button
+          className="btn btn-sm btn-warning"
+          onClick={() => {
+            setEditableData({
+              customer_status: data.customerDetails?.customer_status || "",
+              comment: "",
+            });
+            setEditSection("Status");
+          }}
+        >
+          Edit
+        </button>
+      )
+    ) : (
+      <div>
+        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          className="btn btn-sm btn-secondary"
+          onClick={() => setEditSection(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    )}
+  </div>
+
+  <div className="card-body row">
+    <div className="col-md-6 mb-2">
+      <label>Customer Status</label>
+      <select
+        className="form-control"
+        value={
+          isEditing("Status")
+            ? editableData.customer_status || ""
+            : data.customerDetails?.customer_status || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            customer_status: e.target.value,
+          }))
+        }
+        disabled={!isEditing("Status")}
+      >
+        <option value="">Select</option>
+        <option value="1">Pending</option>
+        <option value="2">Under Review</option>
+        <option value="3">Approved</option>
+        <option value="4">Reject</option>
+      </select>
+    </div>
+
+    <div className="col-md-12 mb-2">
+      <label>Comment</label>
+      <textarea
+        className="form-control"
+        value={isEditing("Status") ? editableData.comment || "" : "-"}
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            comment: e.target.value,
+          }))
+        }
+        disabled={!isEditing("Status")}
+      />
+    </div>
+  </div>
+</div>
+
+
+
+
       {/* Uploaded Documents */}
       <div className="card mt-3 mb-5">
         <div className="card-header bg-dark text-white">Uploaded Documents</div>

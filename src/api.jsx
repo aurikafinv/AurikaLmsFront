@@ -32,6 +32,8 @@ export const URL = {
      PRODUCT_CREATE: `${baseUrl}/products/create`,
      PRODUCT_CREATE: `${baseUrl}/products/create`,
 
+     ALL_STATUS_CHANGE: `${baseUrl}/status/update`,
+
       GET_USER_LIST: `${baseUrl}/login/users`,
       GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,
       USER_PRIVILEGE:`${baseUrl}/privilege/get_user_privilege`,

@@ -2,6 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import axiosInstance from "../request";
 import { URL } from "../api";
+import { ToastContainer, toast } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
+import getPrivilegeList from "./PrivilegeList";
+
 
 const LoanView = () => {
   const location = useLocation();
@@ -12,15 +16,63 @@ const LoanView = () => {
     return params.get("loanId");
   };
 
+const [editSection, setEditSection] = useState(null);
+const [editableData, setEditableData] = useState({
+  loan_status: "",
+  disbursal_status: "",
+  comment: "",
+});
+
+const isEditing = (section) => editSection === section;
+
+
   const loanId = getLoanId();
   const [loan, setLoan] = useState(null);
   const [emiList, setEmiList] = useState([]);
+
+    const privilegeList = getPrivilegeList();
 
   useEffect(() => {
     if (loanId) {
       fetchLoanDetails(loanId);
     }
   }, [loanId]);
+
+   const handleSave = async () => {
+    if (!editableData.comment?.trim()) {
+      toast.error("Please write a comment before updating.", {
+        position: "top-right",
+      });
+      return;
+    }
+
+    try {
+      const userId = localStorage.getItem("user_id");
+      const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, {
+        customer_id: loan.customerId,
+        loan_id: loan.partnerLoanId,
+        loan_status: Number(editableData.loan_status),
+        disbursal_status: Number(editableData.disbursal_status),
+        comment: editableData.comment,
+        comment_by: Number(userId),
+      });
+
+      toast.success(res.data.message || "Status updated successfully", {
+        position: "top-right",
+      });
+      setEditSection(null);
+
+      // ✅ Refresh loan details after update
+      fetchLoanDetails(loan.partnerLoanId);
+    } catch (error) {
+      console.error("Failed to update loan status", error);
+      toast.error(
+        error.response?.data?.message || "Failed to update loan status",
+        { position: "top-right" }
+      );
+    }
+  };
+
 
   const fetchLoanDetails = async (loanId) => {
     try {
@@ -37,17 +89,17 @@ const LoanView = () => {
           customerId: loanData.customer_id,
         });
 
-        fetchEmiSchedule(loanData.customer_id);
+        fetchEmiSchedule(loanData.customer_id,loanData.loan_id);
       }
     } catch (error) {
       console.error("Failed to fetch loan details:", error);
     }
   };
 
-  const fetchEmiSchedule = async (customerId) => {
+  const fetchEmiSchedule = async (customerId, loanId) => {
     try {
       const res = await axiosInstance.get(
-        `${URL.GET_ALL_EMI}?customerId=${customerId}`
+        `${URL.GET_ALL_EMI}?customerId=${customerId}&loanId=${loanId}`
       );
       if (Array.isArray(res.data)) {
         const emis = res.data.map((emi) => ({
@@ -107,6 +159,109 @@ const LoanView = () => {
         </div>
       </div>
 
+      {/* Status Management */}
+<div className="card mt-3 shadow-sm">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Status Management</span>
+    {!isEditing("Status") ? (
+      privilegeList.statusEdit && (
+      <button
+        className="btn btn-sm btn-warning"
+        onClick={() => {
+          setEditableData({
+            loan_status: "",
+            disbursal_status: "",
+            comment: "",
+          });
+          setEditSection("Status");
+        }}
+      >
+        Edit
+      </button>
+      )
+    ) : (
+      <div>
+        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          className="btn btn-sm btn-secondary"
+          onClick={() => setEditSection(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    )}
+  </div>
+
+  <div className="card-body row">
+    <div className="col-md-6 mb-2">
+      <label>Loan Status</label>
+      <select
+        className="form-control"
+        value={
+          isEditing("Status")
+            ? editableData.loan_status || ""
+            : loan.status || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            loan_status: e.target.value,
+          }))
+        }
+        disabled={!isEditing("Status")}
+      >
+        <option value="">Select</option>
+        <option value="1">Active</option>
+        <option value="2">Pending</option>
+        <option value="3">Closed</option>
+        <option value="4">Cancelled</option>
+      </select>
+    </div>
+
+    <div className="col-md-6 mb-2">
+      <label>Disbursal Status</label>
+      <select
+        className="form-control"
+        value={
+          isEditing("Status")
+            ? editableData.disbursal_status || ""
+            : loan.disbursal_status || "-NA-"
+        }
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            disbursal_status: e.target.value,
+          }))
+        }
+        disabled={!isEditing("Status")}
+      >
+        <option value="">Select</option>
+        <option value="1">Loan Approved</option>
+        <option value="2">Loan Processing</option>
+        <option value="3">Loan Processed</option>
+      </select>
+    </div>
+
+    <div className="col-md-12 mb-2">
+      <label>Comment</label>
+      <textarea
+        className="form-control"
+        value={isEditing("Status") ? editableData.comment || "" : "-"}
+        onChange={(e) =>
+          setEditableData((prev) => ({
+            ...prev,
+            comment: e.target.value,
+          }))
+        }
+        disabled={!isEditing("Status")}
+      />
+    </div>
+  </div>
+</div>
+
+
       {/* EMI Schedule */}
       <div className="card shadow-sm">
         <div className="card-header bg-primary text-white d-flex justify-content-between align-items-center">
@@ -156,6 +311,7 @@ const LoanView = () => {
               )}
             </tbody>
           </table>
+          <ToastContainer />
         </div>
       </div>
     </div>
