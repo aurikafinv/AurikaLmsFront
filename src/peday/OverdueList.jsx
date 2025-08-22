@@ -5,9 +5,15 @@ import {
   Input,
   Form,
   Label,
+  Modal,
+  ModalHeader,
+  ModalBody,
 } from "reactstrap";
 import axiosInstance from "../request";
 import { URL } from "../api";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import getPrivilegeList from "./PrivilegeList";
 
 const OverdueList = () => {
   const [overdues, setOverdues] = useState([]);
@@ -17,6 +23,15 @@ const OverdueList = () => {
   const [filterValue, setFilterValue] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+
+  const privilegeList = getPrivilegeList();
+
+  // Popup states
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [amount, setAmount] = useState("");
+  const [paymentLink, setPaymentLink] = useState("");
+  const [payLoading, setPayLoading] = useState(false);
 
   const formatDateForAPI = (dateString) => {
     if (!dateString) return "";
@@ -58,11 +73,76 @@ const OverdueList = () => {
     loanId: "Loan ID",
   }[filterType];
 
+
+  const openPaymentPopup = (row) => {
+    setSelectedRow(row);
+    setAmount(row.outstanding_amount || row.emi_amount || ""); // reset
+    setPaymentLink("");
+    setModalOpen(true);
+  };
+
+  const handleGenerateLink = async () => {
+    if (!amount) {
+      toast.error("Enter amount first!", { position: "top-right" });
+      return;
+    }
+    setPayLoading(true);
+    try {
+      const res = await axiosInstance.get(URL.PAYMENT_LINK, {
+        params: {
+          customerId: selectedRow.customer_id,
+          loanId: selectedRow.loan_id,
+          amount,
+        },
+      });
+      const link =
+        res.data.short_url || res.data.payment_link || res.data.link || "";
+      setPaymentLink(link);
+      toast.success("Payment link generated!", { position: "top-right" });
+    } catch (error) {
+      console.error("Error generating link:", error);
+      toast.error("Failed to generate link", { position: "top-right" });
+    } finally {
+      setPayLoading(false);
+    }
+  };
+
+
+  const handleSendLink = async () => {
+    if (!amount) {
+      toast.error("Enter amount first!", { position: "top-right" });
+      return;
+    }
+    setPayLoading(true);
+    try {
+      await axiosInstance.get(URL.PAYMENT_LINK, {
+        params: {
+          customerId: selectedRow.customer_id,
+          loanId: selectedRow.loan_id,
+          amount,
+        },
+      });
+      toast.success("Payment link sent to customer!", {
+        position: "top-right",
+      });
+    } catch (error) {
+      console.error("Error sending link:", error);
+      toast.error("Failed to send link", { position: "top-right" });
+    } finally {
+      setPayLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(paymentLink);
+    toast.info("Copied to clipboard!", { position: "bottom-right" });
+  };
+
   return (
     <div className="container" style={{ fontSize: "14px" }}>
       <h3 className="mb-4">Overdue List</h3>
 
-      {/* Filter Form */}
+
       <Form onSubmit={handleSearch} className="mb-3">
         <div className="row g-3">
           <div className="col-md-2">
@@ -131,6 +211,9 @@ const OverdueList = () => {
                 <th>EMI Amount (₹)</th>
                 <th>Outstanding Amount (₹)</th>
                 <th>Status</th>
+                {privilegeList.overdewActionColumn && (
+                <th>Action</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -144,12 +227,23 @@ const OverdueList = () => {
                   <td>₹{item.emi_amount?.toLocaleString() || "0"}</td>
                   <td>₹{item.outstanding_amount?.toLocaleString() || "0"}</td>
                   <td>{item.emi_status_value || "-"}</td>
+                  {privilegeList.overdewActionColumn && (
+                  <td>
+                    <Button
+                      size="sm"
+                      color="info"
+                      onClick={() => openPaymentPopup(item)}
+                    >
+                      Pay
+                    </Button>
+                  </td>
+                  )}
                 </tr>
               ))}
 
               {overdues.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="text-center text-muted">
+                  <td colSpan="9" className="text-center text-muted">
                     No overdue records found.
                   </td>
                 </tr>
@@ -158,6 +252,74 @@ const OverdueList = () => {
           </table>
         </div>
       )}
+
+      {/* Popup Modal */}
+      <Modal isOpen={modalOpen} toggle={() => setModalOpen(!modalOpen)} size="sm">
+        <ModalHeader toggle={() => setModalOpen(!modalOpen)}>
+          Make Payment
+        </ModalHeader>
+        <ModalBody>
+          {selectedRow && (
+            <>
+              <p>
+                <strong>Customer ID:</strong> {selectedRow.customer_id}
+              </p>
+              <p>
+                <strong>Loan ID:</strong> {selectedRow.loan_id}
+              </p>
+              <Form>
+                <Label className="fw-bold">Amount</Label>
+                <Input
+                  type="number"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="Enter Amount"
+                  bsSize="sm"
+                />
+
+                <div className="d-flex justify-content-between mt-3">
+                  <Button
+                    color="info"
+                    size="sm"
+                    onClick={handleGenerateLink}
+                    disabled={payLoading}
+                  >
+                    {payLoading ? "Processing..." : "Generate Link"}
+                  </Button>
+                  <Button
+                    color="success"
+                    size="sm"
+                    onClick={handleSendLink}
+                    disabled={payLoading}
+                  >
+                    {payLoading ? "Processing..." : "Send Link"}
+                  </Button>
+                </div>
+
+                {paymentLink && (
+                  <div className="mt-3 p-2 border rounded bg-light">
+                    <p className="mb-1">
+                      <strong>Generated Link:</strong>
+                    </p>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <small className="text-break">{paymentLink}</small>
+                      <Button
+                        color="secondary"
+                        size="sm"
+                        onClick={handleCopy}
+                      >
+                        Copy
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </Form>
+            </>
+          )}
+        </ModalBody>
+      </Modal>
+
+      <ToastContainer />
     </div>
   );
 };

@@ -144,7 +144,7 @@ case 'Permanent':
   res = await axiosInstance.post(URL.UPDATE_BANK_DETAILS, {
     customerId: Number(customer_id),
     accountNumber: Number(currentAcc),
-    newAccountNumber: Number(editableData.account_number || currentAcc), // use edited, else same as current
+    newAccountNumber: Number(editableData.account_number || currentAcc), 
     ifscCode: editableData.ifsc_code || data.bankList?.[0]?.ifsc_code
   });
   
@@ -157,7 +157,7 @@ case 'Permanent':
     return;
   }
 
-  const userId = localStorage.getItem("user_id"); // logged-in user id
+  const userId = localStorage.getItem("userId"); 
   res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, {
     customer_id,
     customer_status: Number(editableData.customer_status),
@@ -176,7 +176,7 @@ case 'Permanent':
         return;
     }
 
-    // After successful update, reload latest data
+   
 const fresh = await axiosInstance.get(URL.FULL_DETAILS, {
   params: { customer_id },
 });
@@ -209,7 +209,6 @@ setData(fresh.data);
       });
       const d = res.data || {};
 
-      // Convert string values from API → numeric codes for dropdowns
       const genderMapReverse = { Male: 1, Female: 2, Other: 3 };
       const maritalMapReverse = { Married: 1, Unmarried: 2 };
 
