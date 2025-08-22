@@ -13,6 +13,7 @@ const RejectLoanList = () => {
         // ✅ This should call your new backend endpoint
         const formattedData = response.data.map((loan) => ({
           id: loan.loan_id,
+          customerId: loan.customer_id, 
           customerName: loan.borrower_name || 'N/A',
           loanType: loan.loan_type_name || 'N/A',
           amount: loan.loan_amount || 0,
@@ -63,8 +64,14 @@ const RejectLoanList = () => {
                     <span className="badge bg-danger">{loan.status}</span>
                   </td>
                   <td>
-                    <button className="btn btn-sm btn-info me-2">View</button>
-                    <button className="btn btn-sm btn-warning">Re-Evaluate</button>
+                  <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() =>
+                      (window.location.href = `#/CustomerView?customer_id=${loan.customerId}`)
+                    }
+                  >
+                    View
+                  </button>
                   </td>
                 </tr>
               ))
