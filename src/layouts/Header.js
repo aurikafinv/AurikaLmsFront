@@ -83,12 +83,13 @@ const Header = () => {
             <DropdownItem>Edit Profile</DropdownItem>
             <DropdownItem divider />
             {privilegeList.privilegeTabView && (
-            <DropdownItem onClick={() => navigate("/Privilege")}>Privilege</DropdownItem>
+            <DropdownItem onClick={() => navigate("/Privilege")}> <i className="bi bi-shield-lock me-2"></i> Privilege</DropdownItem>
             )}
              {privilegeList.addEmployeeTabView && (
-            <DropdownItem onClick={() => navigate("/employeeform")}>Add Employee</DropdownItem>
+            <DropdownItem onClick={() => navigate("/employeeform")}><i className="bi bi-person-plus me-2"></i> Add Employee</DropdownItem>
              )}
-            <DropdownItem onClick={handleLogout}>Logout</DropdownItem>
+             <DropdownItem divider />
+            <DropdownItem onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Logout</DropdownItem>
           </DropdownMenu>
         </Dropdown>
       </Collapse>
