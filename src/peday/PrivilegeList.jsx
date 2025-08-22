@@ -41,6 +41,7 @@ const getPrivilegeList = () => {
     disbursementTabView: !!privilege["3VJZ3DKS"],
     privilegeTabView: !!privilege["MJ7L3MGJ"],
     addEmployeeTabView: !!privilege["5VDYYIFJ"],
+    paymentTabView: !!privilege["FFHF26Q8"],
 
     
     productEdit: privilege["WDU2QSMM"] === 2,
@@ -50,7 +51,10 @@ const getPrivilegeList = () => {
     permanenetAddressEdit: privilege["JREC9IAE"] === 2,
     referenceDetailsEdit: privilege["IENCF259"] === 2,
     professionalDetailsEdit: privilege["O91UNDIA"] === 2,
-    bankDetailsEdit: privilege["WJ1TNNKX"] === 2
+    bankDetailsEdit: privilege["WJ1TNNKX"] === 2,
+    statusEdit: privilege["9V12O7ZU"] === 2,
+
+    overdewActionColumn: !!privilege["NHTCRM0O"],
 
 
 

@@ -32,6 +32,8 @@ export const URL = {
      PRODUCT_CREATE: `${baseUrl}/products/create`,
      PRODUCT_CREATE: `${baseUrl}/products/create`,
 
+     ALL_STATUS_CHANGE: `${baseUrl}/status/update`,
+
       GET_USER_LIST: `${baseUrl}/login/users`,
       GET_PRIVILEGE_LIST: `${baseUrl}/privilege/get_all`,
       USER_PRIVILEGE:`${baseUrl}/privilege/get_user_privilege`,
@@ -43,6 +45,11 @@ export const URL = {
       CIBIL_VIEW: `${baseUrl}/jsonReport/cibilView`,
       DIGILOCKER_VIEW: `${baseUrl}/jsonReport/digilockerView`,
       ONEMONEY_VIEW: `${baseUrl}/jsonReport/oneMoneySalaryView`,
+
+
+      PAYMENT_LINK: `${baseUrl}/payin/create-link`,
+      PAYMENTS: `${baseUrl}/payments/adjust`,
+      COMMENT_ADD: `${baseUrl}/comment/add`,
 
 
 
