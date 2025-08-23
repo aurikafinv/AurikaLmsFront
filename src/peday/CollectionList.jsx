@@ -137,10 +137,10 @@ const CollectionList = () => {
             <thead className="table-dark">
               <tr>
                 <th>S.No.</th>
-                <th>Customer Name</th>
-                <th>Customer ID</th>
-                <th>Loan ID</th>
-                <th>Payment ID</th>
+                <th>Cust Name</th>
+                <th>C.ID</th>
+                <th>L.ID</th>
+                <th>Pay.ID</th>
                 <th>Tran ID</th>
                 <th>Collection Date</th>
                 <th>Amount (₹)</th>
