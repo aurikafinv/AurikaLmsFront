@@ -88,6 +88,9 @@ const Header = () => {
              {privilegeList.addEmployeeTabView && (
             <DropdownItem onClick={() => navigate("/employeeform")}><i className="bi bi-person-plus me-2"></i> Add Employee</DropdownItem>
              )}
+            {privilegeList.reportingTabView && (
+            <DropdownItem onClick={() => navigate("/reporting")}><i className="bi bi-file-earmark-text me-2"></i>Reporting</DropdownItem>
+            )}
              <DropdownItem divider />
             <DropdownItem onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Logout</DropdownItem>
           </DropdownMenu>

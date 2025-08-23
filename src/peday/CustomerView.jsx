@@ -81,8 +81,6 @@ const [showCibilModal, setShowCibilModal] = useState(false);
     setShowModal(true);
   };
 
-   // Make sure toast library is installed and configured
-
 const handleSave = async () => {
   try {
     if (editSection === 'personal') {
@@ -157,11 +155,15 @@ case 'Permanent':
     return;
   }
 
+    //   const finalLoanStatus =
+    // Number(editableData.customer_status) === 4 ? 4 : Number(editableData.loan_status);
+
   const userId = localStorage.getItem("userId"); 
   res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, {
     customer_id,
     customer_status: Number(editableData.customer_status),
     loan_status: Number(editableData.loan_status),
+    // loan_status: finalLoanStatus,  
     disbursal_status: Number(editableData.disbursal_status),
     comment: editableData.comment,
     comment_by: Number(userId),
