@@ -11,6 +11,7 @@ import EmployeeList from "peday/EmployeeList.jsx";
 import EmployeeView from "peday/EmployeeView.jsx";
 import LoanList from "peday/LoanList.jsx";
 import LoanView from "peday/LonaView.jsx";
+import Reporting from "peday/reporting/Reporting.jsx";
 import OverdueList from "peday/OverdueList.jsx";
 import TodayEmiSchedule from "peday/TodayEmiSchedule.jsx";
 import Privilege from "peday/Privilege.jsx";
@@ -51,6 +52,7 @@ const ThemeRoutes = [
       { path: "/ProductList", exact: true, element: <ProtectedRoute element={<ProductList />} privilegeKey="productTabView" /> },
       { path: "/RejectLoanList", exact: true, element: <ProtectedRoute element={<RejectLoanList />} privilegeKey="rejectTabView" /> },
       { path: "/Payment", exact: true, element: <ProtectedRoute element={<Payment />} privilegeKey="paymentTabView" /> },
+      { path: "/Reporting", exact: true, element: <ProtectedRoute element={<Reporting />} privilegeKey="reportingTabView" /> },
 
       // views (if you also want to protect these)
       { path: "/CustomerView", exact: true, element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },
