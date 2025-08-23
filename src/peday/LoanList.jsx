@@ -147,7 +147,7 @@ const LoanList = () => {
                   <td>{loan.customer_id}</td>
                   <td>{loan.borrower_name || '-'}</td>
                   <td>₹{loan.loan_amount.toLocaleString()}</td>
-                  <td>{loan.tenure} months</td>
+                  <td>{loan.tenure} days</td>
                   <td>{loan.roi}%</td>
                   <td>{loan.disbursed_date ? loan.disbursed_date.slice(0, 10) : '-'}</td>
                   <td>
