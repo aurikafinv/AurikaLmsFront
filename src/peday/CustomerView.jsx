@@ -37,13 +37,26 @@ const CustomerView = () => {
   const [editableData, setEditableData] = useState({});
   const [cibilReport, setCibilReport] = useState("");
 const [showCibilModal, setShowCibilModal] = useState(false);
+//const [otherDocuments, setOtherDocuments] = useState([]);
+const [documents, setDocuments] = useState({});
+const [otherDocuments, setOtherDocuments] = useState([]);
+const [modal, setModal] = useState(false);
+const [pendingFile, setPendingFile] = useState(null);
+const [pendingTypeId, setPendingTypeId] = useState(null);
+const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+
+
+
 
   const privilegeList = getPrivilegeList();
    // Document states
-  const [documents, setDocuments] = useState({});
+  //const [documents, setDocuments] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [selectedDocUrl, setSelectedDocUrl] = useState("");
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [uploadingDoc, setUploadingDoc] = useState(null);
+
 
   const handleZoomIn = () => setZoomLevel(prev => prev + 0.1);
   const handleZoomOut = () => setZoomLevel(prev => Math.max(0.5, prev - 0.1));
@@ -62,24 +75,27 @@ const [showCibilModal, setShowCibilModal] = useState(false);
   }
 };
 
+const fetchDocuments = async () => {
+  try {
+    const res = await axiosInstance.get(URL.DOCUMENT_GET_ALL, {
+      params: { customer_id }
+    });
 
-    const fetchDocuments = async () => {
-    try {
-      const res = await axiosInstance.get(URL.DOCUMENT_GET_ALL, {
-        params: { customer_id }
-      });
-      setDocuments(res.data);
-    } catch (err) {
-      console.error("Failed to fetch documents", err);
-      toast.error("Failed to load documents");
-    }
-  };
+    const allDocs = res.data || {};
+    setDocuments(allDocs);
 
-  const [modal, setModal] = useState({
-  show: false,
-  title: '',
-  contentUrl: '',
-});
+    // Collect only "Other Documents" (typeId 28)
+    const otherDocs = Object.values(allDocs)
+      .flat()
+      .filter(doc => doc.document_type_id === 28);
+
+    setOtherDocuments(otherDocs);
+  } catch (err) {
+    console.error("Failed to fetch documents", err);
+    toast.error("Failed to load documents");
+  }
+};
+
 
 
 // For CIBIL / Digilocker / OneMoney
@@ -104,6 +120,57 @@ const openDocumentModal = (title, docUrl) => {
     contentUrl: docUrl,
   });
 };
+
+// Called when user selects file
+const handleFileSelect = (event, documentTypeId) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  setPendingFile(file);
+  setPendingTypeId(documentTypeId);
+  setShowConfirmModal(true);
+
+  // reset file input
+  event.target.value = "";
+};
+
+// Called when user confirms
+const confirmUpload = async () => {
+  if (!pendingFile || !pendingTypeId) return;
+
+  const formData = new FormData();
+  formData.append("file", pendingFile);
+  formData.append("customer_id", customer_id);
+  formData.append("documentTypeId", Number(pendingTypeId));
+
+  try {
+    // 1. Move old docs first
+   await axiosInstance.post(URL.UPDATE_DOCUMENT, {
+  customer_id: Number(customer_id),
+  documentTypeId: Number(pendingTypeId),
+});
+
+    toast.success("Old document moved to Other Documents");
+
+    // 2. Upload new document
+    await axiosInstance.post(URL.DOCUMENT_UPLOAD, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    toast.success("New document uploaded");
+
+    // 3. Refresh list
+    await fetchDocuments();
+  } catch (err) {
+    console.error("Document upload failed", err);
+    toast.error("Failed to upload document");
+  } finally {
+    // cleanup
+    setPendingFile(null);
+    setPendingTypeId(null);
+    setShowConfirmModal(false);
+  }
+};
+
 
 
 
@@ -971,37 +1038,74 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
     </div>
   </div>
 </div>
-
-
-
-
-      {/* Uploaded Documents */}
       <div className="card mt-3 mb-5">
-        <div className="card-header bg-dark text-white">Uploaded Documents</div>
-        <div className="card-body">
-          {Object.keys(documents).length > 0 ? (
-            <ul className="list-group">
-              {Object.entries(documents).flatMap(([category, docs]) =>
-                docs.map((doc, index) => (
-                  <li key={`${category}-${index}`} className="list-group-item">
-                    {doc.document_name || category}
-                     {privilegeList.customerDocumentsView && (
+  <div className="card-header bg-dark text-white">Uploaded Documents</div>
+  <div className="card-body">
+    {Object.keys(documents).length > 0 ? (
+      <ul className="list-group">
+        {Object.entries(documents).flatMap(([category, docs]) =>
+          docs
+            .filter(doc => doc.document_type_id !== 28) // Exclude "Other Documents"
+            .map((doc, index) => (
+              <li key={`${category}-${index}`} className="list-group-item d-flex justify-content-between align-items-center">
+                <span>{doc.document_name || category}</span>
+                <div>
+                  {privilegeList.customerDocumentsView && (
                     <button
-                      className="btn btn-sm btn-outline-primary float-end"
+                      className="btn btn-sm btn-outline-primary me-2"
                       onClick={() => handleViewDocument(doc.document_url)}
                     >
                       View
                     </button>
-                     )}
-                  </li>
-                ))
-              )}
-            </ul>
-          ) : (
-            <p className="text-muted">No documents uploaded</p>
-          )}
-        </div>
-      </div>
+                  )}
+                    <>
+                      <label className="btn btn-sm btn-success mb-0">
+  Upload
+  <input
+    type="file"
+    hidden
+    onChange={(e) => handleFileSelect(e, doc.document_type_id)}
+  />
+</label>
+
+                    </>
+                </div>
+              </li>
+            ))
+        )}
+      </ul>
+    ) : (
+      <p className="text-muted">No documents uploaded</p>
+    )}
+  </div>
+</div>
+
+<div className="card mt-3 mb-5">
+  <div className="card-header bg-secondary text-white">Other Documents</div>
+  <div className="card-body">
+    {otherDocuments.length > 0 ? (
+      <ul className="list-group">
+        {otherDocuments.map((doc, index) => (
+          <li key={index} className="list-group-item d-flex justify-content-between align-items-center">
+            <span>{doc.document_name || "Old Document"}</span>
+            {privilegeList.customerDocumentsView && (
+              <button
+                className="btn btn-sm btn-outline-primary"
+                onClick={() => handleViewDocument(doc.document_url)}
+              >
+                View
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="text-muted">No other documents available</p>
+    )}
+  </div>
+</div>
+
+
   {/* Third Party Report Section */}
 <div className="card mt-3">
   <div className="card-header bg-dark text-white">
@@ -1117,6 +1221,45 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
   </div>
 )}
 
+{showConfirmModal && (
+  <div
+    className="modal fade show"
+    style={{
+      display: "block",
+      backgroundColor: "rgba(0,0,0,0.5)" // dim background
+    }}
+  >
+    <div className="modal-dialog modal-dialog-centered">
+      <div className="modal-content" style={{ backgroundColor: "#fff" }}>
+        <div className="modal-header">
+          <h5 className="modal-title">Confirm Upload</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowConfirmModal(false)}
+          />
+        </div>
+        <div className="modal-body text-center">
+          <p>Are you sure you want to upload this document?</p>
+          {pendingFile && (
+            <p className="text-muted small">{pendingFile.name}</p>
+          )}
+        </div>
+        <div className="modal-footer">
+          <button
+            className="btn btn-secondary"
+            onClick={() => setShowConfirmModal(false)}
+          >
+            Cancel
+          </button>
+          <button className="btn btn-primary" onClick={confirmUpload}>
+            Upload
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
       {/* Modal to view document */}
      {showModal && (
   <div

@@ -50,6 +50,11 @@ export const URL = {
       PAYMENT_LINK: `${baseUrl}/payin/create-link`,
       PAYMENTS: `${baseUrl}/payments/adjust`,
       COMMENT_ADD: `${baseUrl}/comment/add`,
+      DOCUMENT_UPLOAD: `${baseUrl}/documents/upload`,
+       UPDATE_DOCUMENT: `${baseUrl}/documents/update`,
+
+      
+
 
 
 
