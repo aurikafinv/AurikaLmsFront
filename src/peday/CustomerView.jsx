@@ -361,7 +361,18 @@ setData(fresh.data);
   if (loading) return <div className="container mt-4">Loading...</div>;
   if (!data) return <div className="container mt-4 text-danger">No data found</div>;
 
-  const { customerDetails, referenceList, employmentDetails, loanList, addressList, bankdetails } = data;
+  // const { customerDetails, referenceList, employmentDetails, loanList, addressList, bankdetails } = data;
+
+  const {
+  customerDetails = {},
+  referenceList = [],
+  employmentDetails = {},
+  loanList = [],
+  addressList = [],
+  bankdetails = []
+} = data || {};
+
+
 
   const isEditing = (section) => editSection === section;
 
@@ -618,17 +629,29 @@ setData(fresh.data);
         <label>{label}</label>
         <input
           className="form-control"
+          // value={
+          //   key === 'monthly_income'
+          //     ? `₹${(
+          //         isEditing('employment')
+          //           ? editableData[key]
+          //           : employmentDetails[key] || 0
+          //       ).toLocaleString()}`
+          //     : isEditing('employment')
+          //     ? editableData[key]
+          //     : employmentDetails[key] || ''
+          // }
           value={
-            key === 'monthly_income'
-              ? `₹${(
-                  isEditing('employment')
-                    ? editableData[key]
-                    : employmentDetails[key] || 0
-                ).toLocaleString()}`
-              : isEditing('employment')
-              ? editableData[key]
-              : employmentDetails[key] || ''
-          }
+  key === 'monthly_income'
+    ? `₹${(
+        isEditing('employment')
+          ? editableData[key]
+          : employmentDetails?.[key] || 0
+      ).toLocaleString()}`
+    : isEditing('employment')
+    ? editableData[key]
+    : employmentDetails?.[key] || ''
+}
+
 disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditing('employment')}
           onChange={(e) => handleChange(key, e.target.value)}
         />
