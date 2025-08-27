@@ -53,7 +53,7 @@ export const URL = {
       DOCUMENT_UPLOAD: `${baseUrl}/documents/upload`,
        UPDATE_DOCUMENT: `${baseUrl}/documents/update`,
 
-      
+      REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
 
 
 
