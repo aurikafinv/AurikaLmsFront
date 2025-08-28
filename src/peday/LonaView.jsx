@@ -186,6 +186,7 @@ if (!res.data.error && !res.data.message) {
       </div>
 
       {/* Status Management */}
+      {privilegeList.statusEdit && (
 <div className="card mt-3 shadow-sm">
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Status Management</span>
@@ -242,7 +243,7 @@ if (!res.data.error && !res.data.message) {
         <option value="1">Active</option>
         <option value="2">Pending</option>
         <option value="3">Closed</option>
-        <option value="4">Cancelled</option>
+        <option value="4">Reject</option>
       </select>
     </div>
 
@@ -286,6 +287,7 @@ if (!res.data.error && !res.data.message) {
     </div>
   </div>
 </div>
+      )}
 
 
       {/* EMI Schedule */}

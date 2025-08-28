@@ -962,7 +962,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
   </div>
 </div>
 
-
+{privilegeList.statusEdit && (
 <div className="card mt-3">
   <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
     <span>Status Management</span>
@@ -1038,6 +1038,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
     </div>
   </div>
 </div>
+)}
       <div className="card mt-3 mb-5">
   <div className="card-header bg-dark text-white">Uploaded Documents</div>
   <div className="card-body">
