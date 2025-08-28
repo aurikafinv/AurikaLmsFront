@@ -1,10 +1,10 @@
 const hostname = window.location.hostname;
 
 const CONFIG_MAP = {
-  // "localhost": {
-  //   ENV_LABEL: "local",
-  //   API_BASE_URL: "http://localhost:8095",
-  // },
+  "localhost": {
+    ENV_LABEL: "local",
+    API_BASE_URL: "http://13.203.130.234:8095",
+  },
 
 };
 
