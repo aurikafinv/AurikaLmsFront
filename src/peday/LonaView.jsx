@@ -67,9 +67,23 @@ const isEditing = (section) => editSection === section;
 
     const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, payload);
 
-    toast.success(res.data.message || "Status updated successfully", {
-      position: "top-right",
-    });
+    // toast.success(res.data.message || "Status updated successfully", {
+    //   position: "top-right",
+    // });
+
+if (res.data.error) {
+  toast.error(res.data.error, { position: "top-right" });
+}
+
+if (res.data.message) {
+  toast.success(res.data.message, { position: "top-right" });
+}
+
+if (!res.data.error && !res.data.message) {
+  toast.success("Status updated successfully", { position: "top-right" });
+}
+
+
     setEditSection(null);
 
     fetchLoanDetails(loan.partnerLoanId); // refresh
@@ -119,6 +133,8 @@ const isEditing = (section) => editSection === section;
           principalComponent: emi.outstanding_principal,
           interestComponent: emi.outstanding_interest,
           status: emi.emi_status,
+          fullIntrest: emi.full_tenure_intrest,
+          fullEmiAmount: emi.full_emi_amount
         }));
         setEmiList(emis);
       }
@@ -288,6 +304,8 @@ const isEditing = (section) => editSection === section;
                 <th>Principal</th>
                 <th>Interest</th>
                 <th>Status</th>
+                <th>Full Emi Amount</th>
+                <th>Full Tenure Intrest</th>
               </tr>
             </thead>
             <tbody>
@@ -312,6 +330,8 @@ const isEditing = (section) => editSection === section;
                         {emi.status}
                       </span>
                     </td>
+                    <td>₹{emi.fullEmiAmount.toLocaleString()}</td>
+                    <td>₹{emi.fullIntrest.toLocaleString()}</td>
                   </tr>
                 ))
               ) : (
