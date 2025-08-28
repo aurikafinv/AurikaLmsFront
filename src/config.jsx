@@ -10,7 +10,7 @@ const CONFIG_MAP = {
 
 const config = CONFIG_MAP[hostname] || {
   ENV_LABEL: "local",
-  API_BASE_URL: "http://localhost:8095",
+  API_BASE_URL: "http://13.203.130.234:8095",
 };
 
 export default config;
