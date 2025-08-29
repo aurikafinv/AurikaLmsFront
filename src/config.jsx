@@ -16,8 +16,8 @@
 // export default config;
 
 const config = {
-  // API_BASE_URL: "https://13.203.130.234:8095", // live backend
-  API_BASE_URL: "http://localhost:8095", // local backend
+  API_BASE_URL: "https://13.203.130.234:8095", // live backend
+  // API_BASE_URL: "http://localhost:8095", // local backend
 };
 
 export default config;
