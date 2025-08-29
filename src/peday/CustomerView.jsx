@@ -5,8 +5,6 @@ import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import getPrivilegeList from "./PrivilegeList";
-
-
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -14,7 +12,6 @@ const occupationLabels = {
   4: 'Freelancer',
   5: 'Professional',
 };
-
 const genderOptions = {
   1: 'Male',
   2: 'Female',
@@ -25,8 +22,6 @@ const maritalStatusOptions = {
   1: 'Married',
   2: 'Unmarried',
 };
-
-
 const useQuery = () => new URLSearchParams(useLocation().search);
 const CustomerView = () => {
  const query = useQuery();
@@ -56,11 +51,12 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedDocUrl, setSelectedDocUrl] = useState("");
   const [zoomLevel, setZoomLevel] = useState(1);
   const [uploadingDoc, setUploadingDoc] = useState(null);
-
-
   const handleZoomIn = () => setZoomLevel(prev => prev + 0.1);
-  const handleZoomOut = () => setZoomLevel(prev => Math.max(0.5, prev - 0.1));
+  const handleZoomOut = () => setZoomLevel(prev => Math.max(0.1, prev - 0.1));
   const handleZoomReset = () => setZoomLevel(1);
+
+  const isImage = selectedDocUrl?.match(/\.(jpeg|jpg|png|gif)$/i);
+
 
   const fetchCibilReport = async () => {
   try {
@@ -1281,15 +1277,30 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
         </div>
         <div className="modal-body" style={{ overflow: "auto" }}>
           {selectedDocUrl ? (
-            <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
-              <iframe
-                src={selectedDocUrl}
-                title="Document"
-                width="100%"
-                height="500px"
-                style={{ border: "none" }}
-              ></iframe>
-            </div>
+            // <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
+            //   <iframe
+            //     src={selectedDocUrl}
+            //     title="Document"
+            //     width="100%"
+            //     height="500px"
+            //     style={{ border: "none" }}
+            //   ></iframe>
+            // </div>
+            <div style={{ overflow: "auto", height: "80vh" }}>
+  <object
+    data={selectedDocUrl}
+    type="text/html"
+    width="100%"
+    height="100%"
+    style={{
+      transform: `scale(${zoomLevel})`,
+      transformOrigin: "top left",
+      width: `${100 / zoomLevel}%`, // keeps layout correct
+      height: `${100 / zoomLevel}%`,
+    }}
+  />
+</div>
+
           ) : (
             <p>No document selected</p>
           )}
