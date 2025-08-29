@@ -16,7 +16,7 @@
 // export default config;
 
 const config = {
-  API_BASE_URL: "http://13.203.130.234:8095", // live backend
+  // API_BASE_URL: "http://13.203.130.234:8095", // live backend
   API_BASE_URL: "https://api.peday.money", // live backend
   // API_BASE_URL: "http://localhost:8095", // local backend
 };
