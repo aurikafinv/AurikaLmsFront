@@ -1279,7 +1279,7 @@ disabled={key === 'office_city_name' || key === 'office_state_name' || !isEditin
             <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
           </div>
         </div>
-        <div className="modal-body" style={{ overflow: "auto" }}>
+        <div className="modal-body sefies" style={{ overflow: "auto" }}>
           {selectedDocUrl ? (
             <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
               <iframe
