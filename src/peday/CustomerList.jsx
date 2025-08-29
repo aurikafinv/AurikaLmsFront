@@ -87,7 +87,7 @@ const CustomerList = () => {
             </div>
           )}
 
-          <div className="col-auto">
+          {/* <div className="col-auto">
             <label className="form-label">Status</label>
             <select
               className="form-select form-select-sm"
@@ -99,7 +99,7 @@ const CustomerList = () => {
               <option value="1">Active</option>
               <option value="0">Inactive</option>
             </select>
-          </div>
+          </div> */}
 
           <div className="col-auto">
             <button className="btn btn-sm btn-primary mt-1" onClick={fetchCustomers}>

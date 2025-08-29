@@ -13,6 +13,7 @@
     "axios": "^1.11.0",
     "bootstrap": "5.3.0",
     "bootstrap-icons": "1.10.5",
+    "file-saver": "^2.0.5",
     "history": "5.3.0",
     "html2pdf.js": "^0.10.3",
     "pdfjs-dist": "^5.4.54",
@@ -26,7 +27,8 @@
     "reactstrap": "9.1.10",
     "sass": "^1.63.2",
     "schema-utils": "^4.3.0",
-    "web-vitals": "3.3.2"
+    "web-vitals": "3.3.2",
+    "xlsx": "^0.18.5"
   },
   "scripts": {
     "start": "react-scripts start",
