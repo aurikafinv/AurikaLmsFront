@@ -1,42 +1,22 @@
-# # -------- Build Frontend --------
-# FROM node:20 AS build-frontend
-# WORKDIR /app/frontend
-# COPY frontend/package*.json ./
-# RUN npm install
-# COPY frontend/ ./
-# RUN npm run build
-
-# # -------- Backend --------
-# FROM node:20
-# WORKDIR /app/backend
-# COPY backend/package*.json ./
-# RUN npm install
-# COPY backend/ ./
-
-# # Copy frontend build into backend public folder
-# COPY --from=build-frontend /app/frontend/build /app/backend/build
-
-# EXPOSE 5000
-# CMD ["node", "serve.js"]
-
-
-# -------- Build Frontend --------
 FROM node:20 AS build-frontend
-WORKDIR /app/frontend
-COPY package*.json ./        
-RUN npm install
-COPY . ./                    
-RUN npm run build
 
-# -------- Backend --------
-FROM node:20
-WORKDIR /app/backend
-COPY server.js ./            
-COPY package*.json ./       
+# Workdir directly project folder me
+WORKDIR /app
+
+# Package files copy karo
+COPY package*.json ./
+
+# Dependencies install karo
 RUN npm install
 
-# Copy frontend build into backend public folder
-COPY --from=build-frontend /app/frontend/build /app/backend/build
+# Baaki source code copy karo
+COPY . ./
 
-EXPOSE 5000
-CMD ["node", "server.js"]
+# Build karo
+RUN npx react-scripts build
+
+# Serve ke liye minimal image
+FROM nginx:alpine
+COPY --from=build-frontend /app/build /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
