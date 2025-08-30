@@ -1,15 +1,7 @@
 #!/bin/bash
-
-# Go to project
 cd /home/ubuntu/PeDayLMS
-
-# Pull latest code
 git pull origin main
-
-# Remove old container
-docker-compose down
-
-# Build and run new container
-docker-compose up --build -d
-
-echo "✅ Frontend + Backend redeployed successfully!"
+docker rm -f peday-frontend
+docker build -t peday-frontend .
+docker run -d -p 5000:5000 --name peday-frontend peday-frontend
+echo "✅ Frontend redeployed successfully!"
