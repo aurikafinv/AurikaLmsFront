@@ -1,8 +1,8 @@
 {
   "name": "pedaylms",
   "version": "0.1.0",
-  "homepage": "/",
   "private": true,
+  "homepage": "/",
   "dependencies": {
     "@babel/plugin-proposal-private-property-in-object": "7.21.11",
     "@testing-library/jest-dom": "5.16.5",
@@ -20,10 +20,10 @@
     "pdfjs-dist": "^5.4.54",
     "prop-types": "15.8.1",
     "react": "18.2.0",
-    "react-apexcharts": "1.4.0",
     "react-dom": "18.2.0",
     "react-pdf": "^10.0.1",
     "react-router-dom": "6.12.1",
+    "react-scripts": "5.0.1",
     "react-toastify": "^11.0.5",
     "reactstrap": "9.1.10",
     "sass": "^1.63.2",
@@ -36,7 +36,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-      "serve": "serve -s build"
+    "serve": "serve -s build"
   },
   "eslintConfig": {
     "extends": [
