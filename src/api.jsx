@@ -1,4 +1,4 @@
-import config from "./config";
+import config from "config/config.jsx";
 const baseUrl = config.API_BASE_URL;
 
 export const URL = {
@@ -7,9 +7,6 @@ export const URL = {
       GET_ALL: `${baseUrl}/customer/get_by_customerId`,
       COLLECTION_LIST : `${baseUrl}/payment/collectionList`,
       OVERDUE_LIST : `${baseUrl}/emi/scheduleList`,
-
-
-    
       FULL_DETAILS: `${baseUrl}/customer/full_details`,
       UPDATE_CUSTOMER_DETAILS: `${baseUrl}/customer/customer_update`,
       UPDATE_EMPLOYMENT_DETAILS: `${baseUrl}/employment/update`,
@@ -54,8 +51,6 @@ export const URL = {
        UPDATE_DOCUMENT: `${baseUrl}/documents/update`,
 
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
-
-
 
 
 

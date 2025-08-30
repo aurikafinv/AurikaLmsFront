@@ -26,12 +26,13 @@
 
 // config.js
 
+
 const hostname = window.location.hostname;
 
 const CONFIG_MAP = {
   "localhost": {
     ENV_LABEL: "local",
-    API_BASE_URL: "http://127.0.0.1:8095",  // local backend
+    API_BASE_URL: "http://localhost:8095",  // local backend
   },
   "13.126.228.69": {
     ENV_LABEL: "aws-server",
@@ -45,7 +46,7 @@ const CONFIG_MAP = {
 
 const config = CONFIG_MAP[hostname] || {
   ENV_LABEL: "default",
-  API_BASE_URL: "http://127.0.0.1:8095"
+  API_BASE_URL: "http://localhost:8095"
 };
 
 export default config;
