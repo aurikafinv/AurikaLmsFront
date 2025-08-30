@@ -28,7 +28,7 @@ const FullLayout = lazy(() => import("../layouts/FullLayout.js"));
 
 const ThemeRoutes = [
   {
-    path: "/login",
+    path: "/Login",
     element: <Login />,
   },
   {
