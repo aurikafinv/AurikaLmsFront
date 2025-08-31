@@ -1,20 +1,20 @@
-# Node base image use karo
+# Node base image
 FROM node:18
 
-# app directory create karo
+# Working directory
 WORKDIR /usr/src/app
 
-# package.json copy karo
+# Package files copy karo
 COPY package*.json ./
 
-# dependencies install karo
+# Dependencies install karo
 RUN npm install
 
-# baaki code copy karo
+# Source code copy karo
 COPY . .
 
-# app expose port (default CRA 3000)
+# Port expose karo (CRA default 3000)
 EXPOSE 3000
 
-# hamesha npm start run karega
+# Dev mode start
 CMD ["npm", "start"]
