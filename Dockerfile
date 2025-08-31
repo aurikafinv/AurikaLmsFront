@@ -22,32 +22,33 @@
 # CMD ["nginx", "-g", "daemon off;"]
 
 
-
-
-# Step 1: Use Node image for building frontend
+# Step 1: Build React app
 FROM node:20 AS build-frontend
 
 WORKDIR /app
 
-# Copy package.json files
+# Copy only package files first (cache optimization)
 COPY package*.json ./
 
-# Clean npm cache + install dependencies with progress
+# Clean cache + install dependencies (show logs)
 RUN npm cache clean --force \
     && npm install --no-audit --progress=true --loglevel=info
 
-# Copy all project files
+# Copy source code
 COPY . .
 
-# Build React app
+# Build React app (sirf ek bar)
 RUN npm run build
 
-
-# # Build karo
-RUN npx react-scripts build
-
-# Step 2: Nginx to serve the build
+# Step 2: Serve with Nginx
 FROM nginx:stable-alpine
+
+# Copy build output
 COPY --from=build-frontend /app/build /usr/share/nginx/html
+
+# Nginx default config replace karna ho to yaha copy kar sakte ho
+# COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
+
