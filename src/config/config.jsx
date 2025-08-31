@@ -34,7 +34,7 @@ const CONFIG_MAP = {
     ENV_LABEL: "local",
     API_BASE_URL: "http://localhost:8095",  // local backend
   },
-  "13.126.228.69": {
+  "13.126.110.172": {
     ENV_LABEL: "aws-server",
     API_BASE_URL: "http://13.126.228.69:8095", // AWS backend
   },
