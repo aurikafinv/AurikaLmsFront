@@ -22,33 +22,23 @@
 # CMD ["nginx", "-g", "daemon off;"]
 
 
-# Step 1: Build React app
-FROM node:20 AS build-frontend
 
+# Node.js base image
+FROM node:18
+
+# Workdir set karo
 WORKDIR /app
 
-# Copy only package files first (cache optimization)
+# Package.json copy karo aur install karo
 COPY package*.json ./
+RUN npm install
 
-# Clean cache + install dependencies (show logs)
-RUN npm cache clean --force \
-    && npm install --no-audit --progress=true --loglevel=info
-
-# Copy source code
+# Baaki source code copy karo
 COPY . .
 
-# Build React app (sirf ek bar)
-RUN npm run build
+# React dev server ka port expose karo
+EXPOSE 3000
 
-# Step 2: Serve with Nginx
-FROM nginx:stable-alpine
-
-# Copy build output
-COPY --from=build-frontend /app/build /usr/share/nginx/html
-
-# Nginx default config replace karna ho to yaha copy kar sakte ho
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+# Container start hote hi npm start chalega
+CMD ["npm", "start"]
 
