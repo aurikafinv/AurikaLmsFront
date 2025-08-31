@@ -38,7 +38,9 @@ RUN npm cache clean --force \
 COPY . .
 
 # Build React app (sirf ek bar)
-RUN npm run build
+# RUN npm run build
+RUN NODE_OPTIONS="--max-old-space-size=2048" npm run build
+
 
 # Step 2: Serve with Nginx
 FROM nginx:stable-alpine
