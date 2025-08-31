@@ -36,7 +36,7 @@ const CONFIG_MAP = {
   },
   "13.126.110.172": {
     ENV_LABEL: "aws-server",
-    API_BASE_URL: "http://13.126.228.69:8095", // AWS backend
+    API_BASE_URL: "http://13.203.130.234:8095", // AWS backend
   },
   "lms.peday.money": {
     ENV_LABEL: "prod",
