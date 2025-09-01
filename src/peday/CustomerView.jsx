@@ -341,7 +341,8 @@ const CustomerView = () => {
             : [{ reference_type_name: '', full_name: '', phone_number: '' }],
           addressList: d.addressList || [],
           loanList: Array.isArray(d.loanList) ? d.loanList : [],
-          bankList: d.bankList || []
+          bankList: d.bankList || [],
+          statuses: d.statuses || {} 
 
         });
         await fetchDocuments();
@@ -376,6 +377,15 @@ const CustomerView = () => {
     setEditableData({ ...editableData, [field]: value });
   };
 
+const { statuses = {} } = data || {};
+
+const isEditDisabled =
+  statuses.customerStatus === 3 ||
+  statuses.customerStatus === 4 ||
+  statuses.loanStatus === 1 ||
+  statuses.loanStatus === 3 ||
+  statuses.loanStatus === 4 ||
+  statuses.disbursalStatus === 3;
 
 
   return (
@@ -392,10 +402,12 @@ const CustomerView = () => {
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <span>Personal Details</span>
             {!isEditing('personal') ? (
-              privilegeList.personalDetailsEdit && (
+             privilegeList.personalDetailsEdit && (
                 <button
                   className="btn btn-sm btn-warning"
+                  disabled={isEditDisabled}   // 🔹 disable logic here
                   onClick={() => {
+                    if (isEditDisabled) return; // extra safety
                     setEditSection('personal');
                     setEditableData({ ...customerDetails });
                   }}
@@ -403,6 +415,7 @@ const CustomerView = () => {
                   Edit
                 </button>
               )
+
             ) : (
               <div>
                 <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
@@ -532,9 +545,11 @@ const CustomerView = () => {
                   <span>{type} Address</span>
                   {!isEditing(type) ? (
                     canEdit && (
-                      <button
+                       <button
                         className="btn btn-sm btn-warning"
+                        disabled={isEditDisabled}   // 🔹 disable logic here
                         onClick={() => {
+                          if (isEditDisabled) return;
                           setEditSection(type);
                           setEditableData({ ...address });
                         }}
@@ -587,8 +602,10 @@ const CustomerView = () => {
             {!isEditing('employment') ? (
               privilegeList.professionalDetailsEdit && (
                 <button
-                  className="btn btn-sm btn-warning"
-                  onClick={() => {
+                className="btn btn-sm btn-warning"
+                disabled={isEditDisabled}   // 🔹 disable logic here
+                onClick={() => {
+                  if (isEditDisabled) return;
                     setEditSection('employment');
                     setEditableData({ ...employmentDetails });
                   }}
@@ -675,8 +692,10 @@ const CustomerView = () => {
                       {!isEditingRef ? (
                         privilegeList.referenceDetailsEdit && (
                           <button
-                            className="btn btn-sm btn-warning"
-                            onClick={() => {
+                          className="btn btn-sm btn-warning"
+                          disabled={isEditDisabled}   // 🔹 disable logic here
+                          onClick={() => {
+                            if (isEditDisabled) return;
                               setEditSection(`reference-${idx}`);
                               setEditableData({ ...ref });
                             }}
@@ -870,9 +889,11 @@ const CustomerView = () => {
             <span>Bank Details</span>
             {!isEditing('Bank') ? (
               privilegeList.bankDetailsEdit && (
-                <button
+                 <button
                   className="btn btn-sm btn-warning"
+                  disabled={isEditDisabled}   // 🔹 disable logic here
                   onClick={() => {
+                    if (isEditDisabled) return;
                     const defaultBank = (data.bankList && data.bankList[0]) || {};
                     setEditableData({
                       account_number: defaultBank.account_number || "",
@@ -965,7 +986,9 @@ const CustomerView = () => {
                 privilegeList.statusEdit && (
                   <button
                     className="btn btn-sm btn-warning"
+                    disabled={isEditDisabled}   // 🔹 disable logic here
                     onClick={() => {
+                      if (isEditDisabled) return;
                       setEditableData({
                         customer_status: data.customerDetails?.customer_status || "",
                         comment: "",
