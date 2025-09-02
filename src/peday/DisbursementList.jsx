@@ -9,45 +9,56 @@ import {
 import axiosInstance from '../request';
 import { URL } from '../api'; 
 import getPrivilegeList from "./PrivilegeList";
+import { useLocation } from "react-router-dom";
+
 
 const DisbursementList = () => {
   const [disbursements, setDisbursements] = useState([]);
   const [loading, setLoading] = useState(false);
+  const location = useLocation();
 
-  // Use camelCase keys to match backend query params exactly
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10;
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const statusParam = params.get("status");
+
+    if (statusParam === "disbursed") {
+      fetchDisbursements({ disbursalStatus: "Approved" });
+    } else {
+      fetchDisbursements();
+    }
+  }, [location.search]);
+
   const [filterType, setFilterType] = useState("customerId");
   const [filterValue, setFilterValue] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const privilegeList = getPrivilegeList();
 
-
-  // Format date as yyyy-MM-dd which your backend expects
   const formatDateForAPI = (dateString) => {
     if (!dateString) return "";
-    return dateString; // assuming input type="date" gives yyyy-MM-dd already
+    return dateString;
   };
 
-const fetchDisbursements = async (filters = {}) => {
-  setLoading(true);
-  try {
-    // Convert filters object into query params string
-    const params = new URLSearchParams(filters).toString();
-    // Append query params if any
-    const url = params ? `${URL.DISBURSAL_LIST}?${params}` : URL.DISBURSAL_LIST;
+  const fetchDisbursements = async (filters = {}) => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams(filters).toString();
+      const url = params ? `${URL.DISBURSAL_LIST}?${params}` : URL.DISBURSAL_LIST;
 
-    // Call the API
-    const response = await axiosInstance.get(url);
-
-    // Ensure response.data is an array before setting state
-    setDisbursements(Array.isArray(response.data) ? response.data : []);
-  } catch (error) {
-    console.error('Error fetching disbursal data', error);
-    setDisbursements([]);
-  } finally {
-    setLoading(false);
-  }
-};
+      const response = await axiosInstance.get(url);
+      setDisbursements(Array.isArray(response.data) ? response.data : []);
+      setCurrentPage(1); // reset to first page
+    } catch (error) {
+      console.error('Error fetching disbursal data', error);
+      setDisbursements([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchDisbursements();
@@ -58,18 +69,22 @@ const fetchDisbursements = async (filters = {}) => {
     const filters = {};
 
     if (filterValue.trim()) filters[filterType] = filterValue.trim();
-
     if (fromDate) filters.fromDate = formatDateForAPI(fromDate);
     if (toDate) filters.toDate = formatDateForAPI(toDate);
 
     fetchDisbursements(filters);
   };
 
-  // Map filter type to label
   const currentLabel = {
     customerId: "Customer ID",
     loanId: "Loan ID",
   }[filterType];
+
+  // Pagination logic
+  const indexOfLast = currentPage * rowsPerPage;
+  const indexOfFirst = indexOfLast - rowsPerPage;
+  const currentData = disbursements.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(disbursements.length / rowsPerPage);
 
   return (
     <div className="container" style={{ fontSize: "14px" }}>
@@ -149,16 +164,16 @@ const fetchDisbursements = async (filters = {}) => {
                 <th>Create Date</th>
                 <th>Update Date</th>
                 {privilegeList.disbursementDetailsView && (
-                <th>Action</th>
+                  <th>Action</th>
                 )}
               </tr>
             </thead>
 
             <tbody>
-              {disbursements.length > 0 ? (
-                disbursements.map((item, index) => (
+              {currentData.length > 0 ? (
+                currentData.map((item, index) => (
                   <tr key={index}>
-                    <td>{index + 1}</td>
+                    <td>{indexOfFirst + index + 1}</td>
                     <td>{item.loan_id}</td>
                     <td>{item.customer_id}</td>
                     <td>₹{item.approved_amt?.toLocaleString() || "0"}</td>
@@ -187,18 +202,17 @@ const fetchDisbursements = async (filters = {}) => {
                         : "-"}
                     </td>
                     {privilegeList.disbursementDetailsView && (
-                    <td>
-                      
-                      <button
-                       className="btn btn-sm btn-primary me-2"
-                       onClick={() =>
-                         window.location.href = `#/DisbursementView?loanId=${item.loan_id}&customerId=${item.customer_id}`
-                               }
-                                  >
-                            View
-                            </button>
-                    </td>
-                     )}
+                      <td>
+                        <button
+                          className="btn btn-sm btn-primary me-2"
+                          onClick={() =>
+                            (window.location.href = `#/DisbursementView?loanId=${item.loan_id}&customerId=${item.customer_id}`)
+                          }
+                        >
+                          View
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               ) : (
@@ -210,6 +224,44 @@ const fetchDisbursements = async (filters = {}) => {
               )}
             </tbody>
           </table>
+
+          {/* Pagination */}
+          {disbursements.length > rowsPerPage && (
+            <div className="d-flex justify-content-center mt-3">
+              <div className="d-flex align-items-center overflow-auto" style={{ gap: "5px" }}>
+                {/* Prev */}
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                  disabled={currentPage === 1}
+                >
+                  Prev
+                </button>
+
+                {/* Page Numbers */}
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <button
+                    key={i + 1}
+                    className={`btn btn-sm ${
+                      currentPage === i + 1 ? "btn-primary" : "btn-outline-primary"
+                    }`}
+                    onClick={() => setCurrentPage(i + 1)}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+
+                {/* Next */}
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

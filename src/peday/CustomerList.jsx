@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axiosInstance from '../request';
 import { URL } from "../api";
 import getPrivilegeList from "./PrivilegeList";
@@ -9,7 +9,11 @@ const CustomerList = () => {
   const [filterType, setFilterType] = useState('');
   const [filterValue, setFilterValue] = useState('');
   const [status, setStatus] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10; // 👈 show 10 rows per page
+
   const navigate = useNavigate();
+  const location = useLocation();
 
   const privilegeList = getPrivilegeList();
   const [showComments, setShowComments] = useState(false);
@@ -17,7 +21,16 @@ const CustomerList = () => {
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
   const [selectedLoanId, setSelectedLoanId] = useState(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const statusParam = params.get("status");
 
+    if (statusParam) {
+      setStatus(statusParam);   // 👈 set status filter from Dashboard
+    }
+
+    fetchCustomers();
+  }, [location.search]);
 
   const fetchComments = async (customer_id) => {
     try {
@@ -37,8 +50,6 @@ const CustomerList = () => {
     }
   };
 
-
-
   const fetchCustomers = async () => {
     try {
       const params = {};
@@ -49,6 +60,7 @@ const CustomerList = () => {
 
       const res = await axiosInstance.get(URL.GET_ALL, { params });
       setCustomers(Array.isArray(res.data) ? res.data : []);
+      setCurrentPage(1); // 👈 reset to first page when fetching
     } catch (error) {
       console.error("Failed to fetch customers:", error);
       setCustomers([]);
@@ -69,8 +81,11 @@ const CustomerList = () => {
     navigate(`/CustomerView?customer_id=${customer_id}`);
   };
 
-  console.log('privilegeList:', getPrivilegeList);
-
+  // --- Pagination Logic ---
+  const indexOfLast = currentPage * rowsPerPage;
+  const indexOfFirst = indexOfLast - rowsPerPage;
+  const currentCustomers = customers.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(customers.length / rowsPerPage);
 
   return (
     <div className="container">
@@ -141,9 +156,9 @@ const CustomerList = () => {
             </tr>
           </thead>
           <tbody>
-            {customers.map((customer, index) => (
+            {currentCustomers.map((customer, index) => (
               <tr key={customer.customer_id || index}>
-                <td>{index + 1}</td>
+                <td>{indexOfFirst + index + 1}</td>
                 <td>{customer.customer_id || '-'}</td>
                 <td>{customer.full_name || '-'}</td>
                 <td>{customer.gender || '-'}</td>
@@ -180,15 +195,60 @@ const CustomerList = () => {
             )}
           </tbody>
         </table>
+
+        {/* Pagination Controls */}
+        {/* Pagination Controls */}
+{customers.length > rowsPerPage && (
+  <div className="d-flex justify-content-center mt-3">
+    <div
+      className="d-flex align-items-center overflow-auto"
+      style={{ maxWidth: "100%", gap: "5px" }}
+    >
+      {/* Prev button */}
+      <button
+        className="btn btn-sm btn-outline-primary"
+        onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+        disabled={currentPage === 1}
+      >
+        Prev
+      </button>
+
+      {/* Page numbers (scrollable) */}
+      <div className="d-flex overflow-auto" style={{ gap: "5px" }}>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i + 1}
+            className={`btn btn-sm ${
+              currentPage === i + 1 ? "btn-primary" : "btn-outline-primary"
+            }`}
+            onClick={() => setCurrentPage(i + 1)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+
+      {/* Next button */}
+      <button
+        className="btn btn-sm btn-outline-primary"
+        onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+        disabled={currentPage === totalPages}
+      >
+        Next
+      </button>
+    </div>
+  </div>
+)}
+
+
+        {/* Comments Modal */}
         {showComments && (
           <>
-            {/* Backdrop with blur */}
             <div
               className="modal-backdrop fade show"
               style={{ backdropFilter: "blur(4px)" }}
             ></div>
 
-            {/* Modal */}
             <div className="modal d-block" tabIndex="-1">
               <div className="modal-dialog modal-lg modal-dialog-centered">
                 <div className="modal-content">
@@ -225,7 +285,6 @@ const CustomerList = () => {
             </div>
           </>
         )}
-
       </div>
     </div>
   );

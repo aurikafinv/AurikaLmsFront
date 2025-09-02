@@ -8,7 +8,11 @@ const EmployeeList = () => {
   const [filterType, setFilterType] = useState('');
   const [filterValue, setFilterValue] = useState('');
   const [status, setStatus] = useState('');
-    const privilegeList = getPrivilegeList();
+  const privilegeList = getPrivilegeList();
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10; // show 10 rows per page
 
   const fetchEmployees = async () => {
     try {
@@ -26,6 +30,7 @@ const EmployeeList = () => {
           }
         });
         setEmployees(Array.from(uniqueMap.values()));
+        setCurrentPage(1); // reset to first page on search
       } else {
         setEmployees([]);
       }
@@ -45,6 +50,13 @@ const EmployeeList = () => {
       fetchEmployees();
     }
   };
+
+  // Pagination calculations
+  const totalPages = Math.ceil(employees.length / rowsPerPage);
+  const paginatedEmployees = employees.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
 
   return (
     <div className="container">
@@ -118,16 +130,14 @@ const EmployeeList = () => {
               <th>Phone</th>
               <th>Status</th>
               <th>Joining_Date</th>
-              {privilegeList.employeeEdit && (
-              <th>Action</th>
-              )}
+              {privilegeList.employeeEdit && <th>Action</th>}
             </tr>
           </thead>
           <tbody>
-            {Array.isArray(employees) && employees.length > 0 ? (
-              employees.map((emp, index) => (
+            {paginatedEmployees.length > 0 ? (
+              paginatedEmployees.map((emp, index) => (
                 <tr key={emp.user_id}>
-                  <td>{index + 1}</td>
+                  <td>{(currentPage - 1) * rowsPerPage + index + 1}</td>
                   <td>{emp.user_id}</td>
                   <td>{emp.user_name}</td>
                   <td>{emp.name}</td>
@@ -145,22 +155,22 @@ const EmployeeList = () => {
                   </td>
                   <td>{emp.create_date}</td>
                   {privilegeList.employeeEdit && (
-                   <td>
-                    <button
-                      className="btn btn-sm btn-primary"
-                      onClick={() =>
-                       (window.location.href = `#/EmployeeView?UserId=${emp.user_id}`)
-                      }
-                    >
-                      Edit
-                    </button>
-                  </td>
+                    <td>
+                      <button
+                        className="btn btn-sm btn-primary"
+                        onClick={() =>
+                          (window.location.href = `#/EmployeeView?UserId=${emp.user_id}`)
+                        }
+                      >
+                        Edit
+                      </button>
+                    </td>
                   )}
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="8" className="text-center text-muted">
+                <td colSpan="10" className="text-center text-muted">
                   No employee records found.
                 </td>
               </tr>
@@ -168,6 +178,44 @@ const EmployeeList = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {employees.length > rowsPerPage && (
+        <div className="d-flex justify-content-center mt-3">
+          <div className="d-flex align-items-center overflow-auto" style={{ gap: '5px' }}>
+            {/* Prev */}
+            <button
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              Prev
+            </button>
+
+            {/* Page numbers */}
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i + 1}
+                className={`btn btn-sm ${
+                  currentPage === i + 1 ? 'btn-primary' : 'btn-outline-primary'
+                }`}
+                onClick={() => setCurrentPage(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ))}
+
+            {/* Next */}
+            <button
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
