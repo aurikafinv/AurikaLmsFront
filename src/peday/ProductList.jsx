@@ -15,7 +15,12 @@ const ProductList = () => {
     numberOfEmi: ''
   });
 
-   const privilegeList = getPrivilegeList();
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10;
+  const totalPages = Math.ceil(products.length / rowsPerPage);
+
+  const privilegeList = getPrivilegeList();
   const navigate = useNavigate();
 
   const interestRateTypeMap = {
@@ -84,18 +89,24 @@ const ProductList = () => {
     }
   };
 
+  // Slice products for current page
+  const paginatedProducts = products.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
   return (
     <div className="container">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h3>Product List</h3>
         {privilegeList.addProductView && (
-        <button className="btn btn-primary" onClick={() => navigate('/addProduct')}>
-          Add Product
-        </button>
+          <button className="btn btn-primary" onClick={() => navigate('/addProduct')}>
+            Add Product
+          </button>
         )}
       </div>
 
-      <div className="table-responsive" style={{ maxHeight: '500px', overflowY: 'auto' }}>
+      <div className="table-responsive">
         <table className="table table-bordered table-hover align-middle" style={{ whiteSpace: 'nowrap' }}>
           <thead className="table-dark">
             <tr>
@@ -113,9 +124,7 @@ const ProductList = () => {
               <th>Product Type</th>
               <th>Created Date</th>
               <th>Updated Date</th>
-              {privilegeList.productEdit && (
-              <th>Actions</th>
-              )}
+              {privilegeList.productEdit && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -125,10 +134,10 @@ const ProductList = () => {
                   Loading...
                 </td>
               </tr>
-            ) : products.length > 0 ? (
-              products.map((item, index) => (
+            ) : paginatedProducts.length > 0 ? (
+              paginatedProducts.map((item, index) => (
                 <tr key={item.id}>
-                  <td>{index + 1}</td>
+                  <td>{(currentPage - 1) * rowsPerPage + index + 1}</td>
                   <td>{item.id}</td>
                   <td>{item.productName}</td>
                   <td>{item.interestRate}%</td>
@@ -143,11 +152,11 @@ const ProductList = () => {
                   <td>{item.createdDate ? new Date(item.createdDate).toLocaleDateString() : ''}</td>
                   <td>{item.updatedDate ? new Date(item.updatedDate).toLocaleDateString() : ''}</td>
                   {privilegeList.productEdit && (
-                  <td>
-                    <button className="btn btn-sm btn-warning me-2" onClick={() => handleEditClick(item)}>
-                      Edit
-                    </button>
-                  </td>
+                    <td>
+                      <button className="btn btn-sm btn-warning me-2" onClick={() => handleEditClick(item)}>
+                        Edit
+                      </button>
+                    </td>
                   )}
                 </tr>
               ))
@@ -161,6 +170,42 @@ const ProductList = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {products.length > rowsPerPage && (
+        <div className="d-flex justify-content-center mt-3">
+          <div className="d-flex align-items-center overflow-auto" style={{ gap: '5px' }}>
+            {/* Prev */}
+            <button
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              Prev
+            </button>
+
+            {/* Page numbers */}
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i + 1}
+                className={`btn btn-sm ${currentPage === i + 1 ? 'btn-primary' : 'btn-outline-primary'}`}
+                onClick={() => setCurrentPage(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ))}
+
+            {/* Next */}
+            <button
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Edit Modal */}
       {editProduct && (
@@ -222,7 +267,6 @@ const ProductList = () => {
         </div>
       )}
     </div>
-    
   );
 };
 

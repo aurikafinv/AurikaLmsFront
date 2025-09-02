@@ -6,6 +6,7 @@ import ProjectTables from "components/dashboard/ProjectTable";
 import TopCards from "components/dashboard/TopCards";
 import axiosInstance from "./request";  // <-- Adjust path to inside src
 import { URL } from "./api";             // <-- Adjust path to inside src
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const [counts, setCounts] = useState({
@@ -14,6 +15,8 @@ const Dashboard = () => {
     "Today Customer": 0,
     "Reject Cusomter": 0,
   });
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCounts = async () => {
@@ -40,6 +43,7 @@ const Dashboard = () => {
             subtitle="Active Customer"
             earning={counts["Active Customer"]}
             icon="bi bi-wallet"
+            onClick={() => navigate("/CustomerList?status=active")} // <-- Add navigation
           />
         </Col>
         <Col sm="6" lg="3">
@@ -49,17 +53,21 @@ const Dashboard = () => {
             subtitle="Disbursed Loan"
             earning={counts["Disbursed Loan"]}
             icon="bi bi-coin"
+            onClick={() => navigate("/DisbursementList?status=disbursed")} // ✅ Add this
           />
         </Col>
+
         <Col sm="6" lg="3">
           <TopCards
             bg="bg-light-warning text-warning"
             title="New Project"
-            subtitle="Reject Cusomter"
+            subtitle="Reject Customer"
             earning={counts["Reject Cusomter"]}
             icon="bi bi-basket3"
+            onClick={() => navigate("/RejectLoanList")} // ✅ navigate to reject loans tab
           />
         </Col>
+
         <Col sm="6" lg="3">
           <TopCards
             bg="bg-light-info text-info"
