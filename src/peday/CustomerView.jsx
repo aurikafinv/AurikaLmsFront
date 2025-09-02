@@ -8,8 +8,6 @@ import getPrivilegeList from "./PrivilegeList";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-
-
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -887,6 +885,7 @@ const CustomerView = () => {
                         </td>
                       )}
                       {/* Agreements Dropdown */}
+                      {/* Agreements Dropdown */}
                       <td>
                         <div className="dropdown">
                           <button
@@ -911,7 +910,11 @@ const CustomerView = () => {
                                     const res = await axiosInstance.get(URL.LOAN_AGREEMENT, {
                                       params: { loanId: loan.loan_id },
                                     });
-                                    window.open(res.data.url, "_blank");
+                                    setModal({
+                                      show: true,
+                                      title: "Loan Agreement",
+                                      contentUrl: res.data.url, // PDF url
+                                    });
                                   } catch (err) {
                                     toast.error("Failed to load Loan Agreement");
                                   }
@@ -930,7 +933,11 @@ const CustomerView = () => {
                                     const res = await axiosInstance.get(URL.KFS_AGREEMENT, {
                                       params: { loanId: loan.loan_id },
                                     });
-                                    window.open(res.data.url, "_blank");
+                                    setModal({
+                                      show: true,
+                                      title: "KFS Agreement",
+                                      contentUrl: res.data.url, // PDF url
+                                    });
                                   } catch (err) {
                                     toast.error("Failed to load KFS Agreement");
                                   }
@@ -942,6 +949,7 @@ const CustomerView = () => {
                           </ul>
                         </div>
                       </td>
+
                     </tr>
                   ))
                 ) : (
@@ -1350,36 +1358,36 @@ const CustomerView = () => {
             style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
             onClick={() => setModal({ ...modal, show: false })}
           >
-            <div className="modal-dialog modal-xl" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="modal-dialog modal-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="modal-content">
                 <div className="modal-header">
                   <h5 className="modal-title">{modal.title}</h5>
-                  <div>
-                    <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomOut}>-</button>
-                    <button className="btn btn-sm btn-outline-secondary me-1" onClick={handleZoomIn}>+</button>
-                    <button className="btn btn-sm btn-outline-secondary me-3" onClick={handleZoomReset}>Reset</button>
-                    <button type="button" className="btn-close" onClick={() => setModal({ ...modal, show: false })}></button>
-                  </div>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setModal({ ...modal, show: false })}
+                  />
                 </div>
-                <div className="modal-body" style={{ height: "80vh", overflow: "auto" }}>
+                <div className="modal-body" style={{ height: "80vh" }}>
                   {modal.contentUrl ? (
-                    <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
-                      <iframe
-                        src={modal.contentUrl}
-                        title={modal.title}
-                        width="100%"
-                        height="100%"
-                        style={{ border: "none" }}
-                      />
-                    </div>
+                    <object
+                      data={modal.contentUrl}
+                      type="application/pdf"
+                      width="100%"
+                      height="100%"
+                    />
                   ) : (
-                    <p>No content available</p>
+                    <p>No document available</p>
                   )}
                 </div>
               </div>
             </div>
           </div>
         )}
+
 
         {showConfirmModal && (
           <div
@@ -1471,7 +1479,7 @@ const CustomerView = () => {
 };
 
 
-export default CustomerView;   
+export default CustomerView;
 
 
 //arvibd
