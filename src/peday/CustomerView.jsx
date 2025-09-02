@@ -5,6 +5,11 @@ import { URL } from '../api';
 import { ToastContainer, toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import getPrivilegeList from "./PrivilegeList";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+
+
+
 const occupationLabels = {
   1: 'Salaried',
   2: 'Self Employed',
@@ -41,6 +46,8 @@ const CustomerView = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
 
+  // Instead of single file
+  const [pendingFiles, setPendingFiles] = useState([]);
 
 
 
@@ -56,6 +63,7 @@ const CustomerView = () => {
   const handleZoomReset = () => setZoomLevel(1);
 
   const isImage = selectedDocUrl?.match(/\.(jpeg|jpg|png|gif)$/i);
+
 
 
   const fetchCibilReport = async () => {
@@ -117,12 +125,19 @@ const CustomerView = () => {
     });
   };
 
-  // Called when user selects file
-  const handleFileSelect = (event, documentTypeId) => {
-    const file = event.target.files[0];
-    if (!file) return;
 
-    setPendingFile(file);
+  const handleFileSelect = (event, documentTypeId) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    if (documentTypeId === 22) {
+      // Salary slips: allow multiple
+      setPendingFiles(files);
+    } else {
+      // Other docs: single
+      setPendingFiles([files[0]]);
+    }
+
     setPendingTypeId(documentTypeId);
     setShowConfirmModal(true);
 
@@ -130,43 +145,56 @@ const CustomerView = () => {
     event.target.value = "";
   };
 
-  // Called when user confirms
-  const confirmUpload = async () => {
-    if (!pendingFile || !pendingTypeId) return;
 
-    const formData = new FormData();
-    formData.append("file", pendingFile);
-    formData.append("customer_id", customer_id);
-    formData.append("documentTypeId", Number(pendingTypeId));
+  const SALARY_SLIP_TYPE_ID = 22;
+
+
+  const confirmUpload = async () => {
+    if (!pendingFiles.length || !pendingTypeId) return;
 
     try {
-      // 1. Move old docs first
-      await axiosInstance.post(URL.UPDATE_DOCUMENT, {
-        customer_id: Number(customer_id),
-        documentTypeId: Number(pendingTypeId),
-      });
+      if (Number(pendingTypeId) === SALARY_SLIP_TYPE_ID) {
+        // ✅ Salary slip: upload each file directly
+        for (const file of pendingFiles) {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("customer_id", customer_id);
+          formData.append("documentTypeId", Number(pendingTypeId));
 
-      toast.success("Old document moved to Other Documents");
+          await axiosInstance.post(URL.DOCUMENT_UPLOAD, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+        }
+        toast.success("Salary slips uploaded successfully");
+      } else {
+        // 📝 Other docs: replace old one first, then upload
+        await axiosInstance.post(URL.UPDATE_DOCUMENT, {
+          customer_id: Number(customer_id),
+          documentTypeId: Number(pendingTypeId),
+        });
+        toast.success("Old document moved to Other Documents");
 
-      // 2. Upload new document
-      await axiosInstance.post(URL.DOCUMENT_UPLOAD, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      toast.success("New document uploaded");
+        const formData = new FormData();
+        formData.append("file", pendingFiles[0]);
+        formData.append("customer_id", customer_id);
+        formData.append("documentTypeId", Number(pendingTypeId));
 
-      // 3. Refresh list
+        await axiosInstance.post(URL.DOCUMENT_UPLOAD, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        toast.success("New document uploaded");
+      }
+
       await fetchDocuments();
     } catch (err) {
       console.error("Document upload failed", err);
       toast.error("Failed to upload document");
     } finally {
-      // cleanup
-      setPendingFile(null);
+      setPendingFiles([]);
       setPendingTypeId(null);
       setShowConfirmModal(false);
     }
   };
-
 
 
 
@@ -342,7 +370,7 @@ const CustomerView = () => {
           addressList: d.addressList || [],
           loanList: Array.isArray(d.loanList) ? d.loanList : [],
           bankList: d.bankList || [],
-          statuses: d.statuses || {} 
+          statuses: d.statuses || {}
 
         });
         await fetchDocuments();
@@ -377,15 +405,15 @@ const CustomerView = () => {
     setEditableData({ ...editableData, [field]: value });
   };
 
-const { statuses = {} } = data || {};
+  const { statuses = {} } = data || {};
 
-const isEditDisabled =
-  statuses.customerStatus === 3 ||
-  statuses.customerStatus === 4 ||
-  statuses.loanStatus === 1 ||
-  statuses.loanStatus === 3 ||
-  statuses.loanStatus === 4 ||
-  statuses.disbursalStatus === 3;
+  const isEditDisabled =
+    statuses.customerStatus === 3 ||
+    statuses.customerStatus === 4 ||
+    statuses.loanStatus === 1 ||
+    statuses.loanStatus === 3 ||
+    statuses.loanStatus === 4 ||
+    statuses.disbursalStatus === 3;
 
 
   return (
@@ -402,7 +430,7 @@ const isEditDisabled =
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <span>Personal Details</span>
             {!isEditing('personal') ? (
-             privilegeList.personalDetailsEdit && (
+              privilegeList.personalDetailsEdit && (
                 <button
                   className="btn btn-sm btn-warning"
                   disabled={isEditDisabled}   // 🔹 disable logic here
@@ -545,7 +573,7 @@ const isEditDisabled =
                   <span>{type} Address</span>
                   {!isEditing(type) ? (
                     canEdit && (
-                       <button
+                      <button
                         className="btn btn-sm btn-warning"
                         disabled={isEditDisabled}   // 🔹 disable logic here
                         onClick={() => {
@@ -602,10 +630,10 @@ const isEditDisabled =
             {!isEditing('employment') ? (
               privilegeList.professionalDetailsEdit && (
                 <button
-                className="btn btn-sm btn-warning"
-                disabled={isEditDisabled}   // 🔹 disable logic here
-                onClick={() => {
-                  if (isEditDisabled) return;
+                  className="btn btn-sm btn-warning"
+                  disabled={isEditDisabled}   // 🔹 disable logic here
+                  onClick={() => {
+                    if (isEditDisabled) return;
                     setEditSection('employment');
                     setEditableData({ ...employmentDetails });
                   }}
@@ -642,17 +670,6 @@ const isEditDisabled =
                 <label>{label}</label>
                 <input
                   className="form-control"
-                  // value={
-                  //   key === 'monthly_income'
-                  //     ? `₹${(
-                  //         isEditing('employment')
-                  //           ? editableData[key]
-                  //           : employmentDetails[key] || 0
-                  //       ).toLocaleString()}`
-                  //     : isEditing('employment')
-                  //     ? editableData[key]
-                  //     : employmentDetails[key] || ''
-                  // }
                   value={
                     key === 'monthly_income'
                       ? `₹${(
@@ -692,10 +709,10 @@ const isEditDisabled =
                       {!isEditingRef ? (
                         privilegeList.referenceDetailsEdit && (
                           <button
-                          className="btn btn-sm btn-warning"
-                          disabled={isEditDisabled}   // 🔹 disable logic here
-                          onClick={() => {
-                            if (isEditDisabled) return;
+                            className="btn btn-sm btn-warning"
+                            disabled={isEditDisabled}   // 🔹 disable logic here
+                            onClick={() => {
+                              if (isEditDisabled) return;
                               setEditSection(`reference-${idx}`);
                               setEditableData({ ...ref });
                             }}
@@ -833,6 +850,7 @@ const isEditDisabled =
                   <th>Tenure</th>
                   <th>Status</th>
                   {privilegeList.loanDetailsView && <th>Action</th>}
+                  <th>Agreements</th>
                 </tr>
               </thead>
               <tbody>
@@ -847,10 +865,10 @@ const isEditDisabled =
                       <td>
                         <span
                           className={`badge ${loan.status_name === "Active"
-                              ? "bg-success"
-                              : loan.status_name === "Closed"
-                                ? "bg-primary"
-                                : "bg-secondary"
+                            ? "bg-success"
+                            : loan.status_name === "Closed"
+                              ? "bg-primary"
+                              : "bg-secondary"
                             }`}
                         >
                           {loan.status_name || ""}
@@ -868,11 +886,67 @@ const isEditDisabled =
                           </button>
                         </td>
                       )}
+                      {/* Agreements Dropdown */}
+                      <td>
+                        <div className="dropdown">
+                          <button
+                            className="btn btn-sm btn-outline-dark dropdown-toggle"
+                            type="button"
+                            id={`dropdownMenuButton-${loan.loan_id}`}
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                          >
+                            Agreements
+                          </button>
+                          <ul
+                            className="dropdown-menu"
+                            aria-labelledby={`dropdownMenuButton-${loan.loan_id}`}
+                          >
+                            {/* Loan Agreement */}
+                            <li>
+                              <button
+                                className="dropdown-item"
+                                onClick={async () => {
+                                  try {
+                                    const res = await axiosInstance.get(URL.LOAN_AGREEMENT, {
+                                      params: { loanId: loan.loan_id },
+                                    });
+                                    window.open(res.data.url, "_blank");
+                                  } catch (err) {
+                                    toast.error("Failed to load Loan Agreement");
+                                  }
+                                }}
+                              >
+                                Loan Agreement
+                              </button>
+                            </li>
+
+                            {/* KFS Agreement */}
+                            <li>
+                              <button
+                                className="dropdown-item"
+                                onClick={async () => {
+                                  try {
+                                    const res = await axiosInstance.get(URL.KFS_AGREEMENT, {
+                                      params: { loanId: loan.loan_id },
+                                    });
+                                    window.open(res.data.url, "_blank");
+                                  } catch (err) {
+                                    toast.error("Failed to load KFS Agreement");
+                                  }
+                                }}
+                              >
+                                KFS Agreement
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="text-center text-muted">
+                    <td colSpan="8" className="text-center text-muted">
                       No Loan History Found
                     </td>
                   </tr>
@@ -883,13 +957,15 @@ const isEditDisabled =
         </div>
 
 
+
+
         {/* Bank Details  */}
         <div className="card mt-3">
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <span>Bank Details</span>
             {!isEditing('Bank') ? (
               privilegeList.bankDetailsEdit && (
-                 <button
+                <button
                   className="btn btn-sm btn-warning"
                   disabled={isEditDisabled}   // 🔹 disable logic here
                   onClick={() => {
@@ -1057,6 +1133,9 @@ const isEditDisabled =
             </div>
           </div>
         )}
+
+        {/* Document upload Section */}
+
         <div className="card mt-3 mb-5">
           <div className="card-header bg-dark text-white">Uploaded Documents</div>
           <div className="card-body">
@@ -1064,9 +1143,16 @@ const isEditDisabled =
               <ul className="list-group">
                 {Object.entries(documents).flatMap(([category, docs]) =>
                   docs
-                    .filter(doc => doc.document_type_id !== 28) // Exclude "Other Documents"
+                    .filter(
+                      doc =>
+                        doc.document_type_id !== 28 && // exclude Other Documents
+                        doc.document_type_id !== 22    // exclude Salary Slips
+                    )
                     .map((doc, index) => (
-                      <li key={`${category}-${index}`} className="list-group-item d-flex justify-content-between align-items-center">
+                      <li
+                        key={`${category}-${index}`}
+                        className="list-group-item d-flex justify-content-between align-items-center"
+                      >
                         <span>{doc.document_name || category}</span>
                         <div>
                           {privilegeList.customerDocumentsView && (
@@ -1077,17 +1163,16 @@ const isEditDisabled =
                               View
                             </button>
                           )}
-                          <>
-                            <label className="btn btn-sm btn-success mb-0">
-                              Upload
-                              <input
-                                type="file"
-                                hidden
-                                onChange={(e) => handleFileSelect(e, doc.document_type_id)}
-                              />
-                            </label>
-
-                          </>
+                          <label className="btn btn-sm btn-success mb-0">
+                            Upload
+                            <input
+                              type="file"
+                              hidden
+                              onChange={(e) =>
+                                handleFileSelect(e, doc.document_type_id)
+                              }
+                            />
+                          </label>
                         </div>
                       </li>
                     ))
@@ -1098,6 +1183,62 @@ const isEditDisabled =
             )}
           </div>
         </div>
+
+
+
+
+        {/* Salary Slip Section */}
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Salary Slips</span>
+            {/* ✅ Upload only salary slips (docTypeId = 22) */}
+            <label className="btn btn-sm btn-success mb-0">
+              Upload Salary Slips
+              <input
+                type="file"
+                hidden
+                multiple
+                onChange={(e) => handleFileSelect(e, 22)} // <-- ensures API only receives docTypeId 22
+              />
+            </label>
+          </div>
+          <div className="card-body">
+            {documents?.salary_slip && documents.salary_slip.length > 0 ? (
+              <ul className="list-group">
+                {documents.salary_slip.map((doc, index) => (
+                  <li
+                    key={index}
+                    className="list-group-item d-flex justify-content-between align-items-center"
+                  >
+                    <span>
+                      {doc.salary_slip_month
+                        ? `Salary Slip (${doc.salary_slip_month})`
+                        : `Salary Slip ${index + 1}`}
+                    </span>
+                    <div>
+                      {privilegeList.customerDocumentsView && (
+                        <button
+                          className="btn btn-sm btn-outline-primary"
+                          onClick={() => handleViewDocument(doc.document_url)}
+                        >
+                          View
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-center">
+                <p className="text-muted">No salary slips uploaded</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+
+
+        {/* other documents*/}
 
         <div className="card mt-3 mb-5">
           <div className="card-header bg-secondary text-white">Other Documents</div>
@@ -1299,15 +1440,7 @@ const isEditDisabled =
                 </div>
                 <div className="modal-body sefies" style={{ overflow: "auto" }}>
                   {selectedDocUrl ? (
-                    // <div style={{ transform: `scale(${zoomLevel})`, transformOrigin: "top left" }}>
-                    //   <iframe
-                    //     src={selectedDocUrl}
-                    //     title="Document"
-                    //     width="100%"
-                    //     height="500px"
-                    //     style={{ border: "none" }}
-                    //   ></iframe>
-                    // </div>
+
                     <div style={{ overflow: "auto", height: "80vh" }}>
                       <object
                         data={selectedDocUrl}
@@ -1338,4 +1471,29 @@ const isEditDisabled =
 };
 
 
-export default CustomerView;
+export default CustomerView;   
+
+
+//arvibd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
