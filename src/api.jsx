@@ -48,7 +48,13 @@ export const URL = {
       PAYMENTS: `${baseUrl}/payments/adjust`,
       COMMENT_ADD: `${baseUrl}/comment/add`,
       DOCUMENT_UPLOAD: `${baseUrl}/documents/upload`,
-       UPDATE_DOCUMENT: `${baseUrl}/documents/update`,
+      UPDATE_DOCUMENT: `${baseUrl}/documents/update`,
+      Comment_GET: `${baseUrl}/comment/get`,
+      LOAN_AGREEMENT: `${baseUrl}/agreement/generate`,
+      KFS_AGREEMENT: `${baseUrl}/kfs-agreement/generate`,
+
+
+
 
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
 

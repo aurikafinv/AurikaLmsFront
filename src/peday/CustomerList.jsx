@@ -12,6 +12,32 @@ const CustomerList = () => {
   const navigate = useNavigate();
 
   const privilegeList = getPrivilegeList();
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+  const [selectedLoanId, setSelectedLoanId] = useState(null);
+
+
+
+  const fetchComments = async (customer_id) => {
+    try {
+      const res = await axiosInstance.get(URL.Comment_GET, {
+        params: { customer_id },
+      });
+
+      const data = Array.isArray(res.data) ? res.data : [];
+      setComments(data);
+      setSelectedCustomerId(customer_id);
+      setSelectedLoanId(data.length > 0 ? data[0].loan_id : null);
+      setShowComments(true);
+    } catch (error) {
+      console.error("Failed to fetch comments:", error);
+      setComments([]);
+      setSelectedLoanId(null);
+    }
+  };
+
+
 
   const fetchCustomers = async () => {
     try {
@@ -74,8 +100,8 @@ const CustomerList = () => {
                 {filterType === 'customer_id'
                   ? 'Customer ID'
                   : filterType === 'pan_number'
-                  ? 'PAN Number'
-                  : 'Phone Number'}
+                    ? 'PAN Number'
+                    : 'Phone Number'}
               </label>
               <input
                 type={filterType === 'customer_id' ? 'number' : 'text'}
@@ -86,20 +112,6 @@ const CustomerList = () => {
               />
             </div>
           )}
-
-          {/* <div className="col-auto">
-            <label className="form-label">Status</label>
-            <select
-              className="form-select form-select-sm"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              onKeyDown={handleKeyDown}
-            >
-              <option value="">Select</option>
-              <option value="1">Active</option>
-              <option value="0">Inactive</option>
-            </select>
-          </div> */}
 
           <div className="col-auto">
             <button className="btn btn-sm btn-primary mt-1" onClick={fetchCustomers}>
@@ -124,7 +136,7 @@ const CustomerList = () => {
               <th>Status</th>
               <th>Registration Date</th>
               {privilegeList.customerDetailsView && (
-              <th>Action</th>
+                <th>Action</th>
               )}
             </tr>
           </thead>
@@ -142,14 +154,20 @@ const CustomerList = () => {
                 <td>{customer.status || '-'}</td>
                 <td>{customer.created_date || '-'}</td>
                 {privilegeList.customerDetailsView && (
-                <td>
-                  <button
-                    className="btn btn-sm btn-primary me-1"
-                    onClick={() => handleViewClick(customer.customer_id)}
-                  >
-                    View
-                  </button>
-                </td>
+                  <td>
+                    <button
+                      className="btn btn-sm btn-primary me-1"
+                      onClick={() => handleViewClick(customer.customer_id)}
+                    >
+                      View
+                    </button>
+                    <button
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => fetchComments(customer.customer_id)}
+                    >
+                      Comments
+                    </button>
+                  </td>
                 )}
               </tr>
             ))}
@@ -162,6 +180,52 @@ const CustomerList = () => {
             )}
           </tbody>
         </table>
+        {showComments && (
+          <>
+            {/* Backdrop with blur */}
+            <div
+              className="modal-backdrop fade show"
+              style={{ backdropFilter: "blur(4px)" }}
+            ></div>
+
+            {/* Modal */}
+            <div className="modal d-block" tabIndex="-1">
+              <div className="modal-dialog modal-lg modal-dialog-centered">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title">
+                      Comments - Customer ID: {selectedCustomerId}, Loan ID:{" "}
+                      {selectedLoanId || "-"}
+                    </h5>
+                    <button
+                      type="button"
+                      className="btn-close"
+                      onClick={() => setShowComments(false)}
+                    ></button>
+                  </div>
+                  <div className="modal-body">
+                    {comments.length > 0 ? (
+                      comments.map((c) => (
+                        <div key={c.id} className="border rounded p-2 mb-2 bg-light">
+                          <div>
+                            <strong>Date:</strong> {c.create_date} &nbsp; | &nbsp;
+                            <strong>By:</strong> {c.commented_by_username}
+                          </div>
+                          <div>
+                            <strong>Comment:</strong> {c.comment}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-muted">No comments available.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
       </div>
     </div>
   );

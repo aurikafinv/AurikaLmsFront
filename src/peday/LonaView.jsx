@@ -16,21 +16,27 @@ const LoanView = () => {
     return params.get("loanId");
   };
 
-const [editSection, setEditSection] = useState(null);
-const [editableData, setEditableData] = useState({
-  loan_status: "",
-  disbursal_status: "",
-  comment: "",
-});
+  const formatCurrency = (value) => {
+    if (value == null) return "0";
+    return value.toLocaleString();
+  };
 
-const isEditing = (section) => editSection === section;
+
+  const [editSection, setEditSection] = useState(null);
+  const [editableData, setEditableData] = useState({
+    loan_status: "",
+    disbursal_status: "",
+    comment: "",
+  });
+
+  const isEditing = (section) => editSection === section;
 
 
   const loanId = getLoanId();
   const [loan, setLoan] = useState(null);
   const [emiList, setEmiList] = useState([]);
 
-    const privilegeList = getPrivilegeList();
+  const privilegeList = getPrivilegeList();
 
   useEffect(() => {
     if (loanId) {
@@ -39,62 +45,62 @@ const isEditing = (section) => editSection === section;
   }, [loanId]);
 
   const handleSave = async () => {
-  if (!editableData.comment?.trim()) {
-    toast.error("Please write a comment before updating.", {
-      position: "top-right",
-    });
-    return;
-  }
-
-  try {
-    const userId = localStorage.getItem("userId");
-
-    // Build payload dynamically
-    const payload = {
-      customer_id: loan.customerId,
-      loan_id: loan.partnerLoanId,
-      comment: editableData.comment,
-      comment_by: Number(userId),
-    };
-
-    // ✅ Add only if user changed these
-    if (editableData.loan_status) {
-      payload.loan_status = Number(editableData.loan_status);
-    }
-    if (editableData.disbursal_status) {
-      payload.disbursal_status = Number(editableData.disbursal_status);
+    if (!editableData.comment?.trim()) {
+      toast.error("Please write a comment before updating.", {
+        position: "top-right",
+      });
+      return;
     }
 
-    const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, payload);
+    try {
+      const userId = localStorage.getItem("userId");
 
-    // toast.success(res.data.message || "Status updated successfully", {
-    //   position: "top-right",
-    // });
+      // Build payload dynamically
+      const payload = {
+        customer_id: loan.customerId,
+        loan_id: loan.partnerLoanId,
+        comment: editableData.comment,
+        comment_by: Number(userId),
+      };
 
-if (res.data.error) {
-  toast.error(res.data.error, { position: "top-right" });
-}
+      // ✅ Add only if user changed these
+      if (editableData.loan_status) {
+        payload.loan_status = Number(editableData.loan_status);
+      }
+      if (editableData.disbursal_status) {
+        payload.disbursal_status = Number(editableData.disbursal_status);
+      }
 
-if (res.data.message) {
-  toast.success(res.data.message, { position: "top-right" });
-}
+      const res = await axiosInstance.post(URL.ALL_STATUS_CHANGE, payload);
 
-if (!res.data.error && !res.data.message) {
-  toast.success("Status updated successfully", { position: "top-right" });
-}
+      // toast.success(res.data.message || "Status updated successfully", {
+      //   position: "top-right",
+      // });
+
+      if (res.data.error) {
+        toast.error(res.data.error, { position: "top-right" });
+      }
+
+      if (res.data.message) {
+        toast.success(res.data.message, { position: "top-right" });
+      }
+
+      if (!res.data.error && !res.data.message) {
+        toast.success("Status updated successfully", { position: "top-right" });
+      }
 
 
-    setEditSection(null);
+      setEditSection(null);
 
-    fetchLoanDetails(loan.partnerLoanId); // refresh
-  } catch (error) {
-    console.error("Failed to update loan status", error);
-    toast.error(
-      error.response?.data?.message || "Failed to update loan status",
-      { position: "top-right" }
-    );
-  }
-};
+      fetchLoanDetails(loan.partnerLoanId); // refresh
+    } catch (error) {
+      console.error("Failed to update loan status", error);
+      toast.error(
+        error.response?.data?.message || "Failed to update loan status",
+        { position: "top-right" }
+      );
+    }
+  };
 
 
 
@@ -113,7 +119,7 @@ if (!res.data.error && !res.data.message) {
           customerId: loanData.customer_id,
         });
 
-        fetchEmiSchedule(loanData.customer_id,loanData.loan_id);
+        fetchEmiSchedule(loanData.customer_id, loanData.loan_id);
       }
     } catch (error) {
       console.error("Failed to fetch loan details:", error);
@@ -187,106 +193,106 @@ if (!res.data.error && !res.data.message) {
 
       {/* Status Management */}
       {privilegeList.statusEdit && (
-<div className="card mt-3 shadow-sm">
-  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-    <span>Status Management</span>
-    {!isEditing("Status") ? (
-      privilegeList.statusEdit && (
-      <button
-        className="btn btn-sm btn-warning"
-        onClick={() => {
-          setEditableData({
-            loan_status: "",
-            disbursal_status: "",
-            comment: "",
-          });
-          setEditSection("Status");
-        }}
-      >
-        Edit
-      </button>
-      )
-    ) : (
-      <div>
-        <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
-          Save
-        </button>
-        <button
-          className="btn btn-sm btn-secondary"
-          onClick={() => setEditSection(null)}
-        >
-          Cancel
-        </button>
-      </div>
-    )}
-  </div>
+        <div className="card mt-3 shadow-sm">
+          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Status Management</span>
+            {!isEditing("Status") ? (
+              privilegeList.statusEdit && (
+                <button
+                  className="btn btn-sm btn-warning"
+                  onClick={() => {
+                    setEditableData({
+                      loan_status: "",
+                      disbursal_status: "",
+                      comment: "",
+                    });
+                    setEditSection("Status");
+                  }}
+                >
+                  Edit
+                </button>
+              )
+            ) : (
+              <div>
+                <button className="btn btn-sm btn-success me-2" onClick={handleSave}>
+                  Save
+                </button>
+                <button
+                  className="btn btn-sm btn-secondary"
+                  onClick={() => setEditSection(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
 
-  <div className="card-body row">
-    <div className="col-md-6 mb-2">
-      <label>Loan Status</label>
-      <select
-        className="form-control"
-        value={
-          isEditing("Status")
-            ? editableData.loan_status || ""
-            : loan.status || "-NA-"
-        }
-        onChange={(e) =>
-          setEditableData((prev) => ({
-            ...prev,
-            loan_status: e.target.value,
-          }))
-        }
-        disabled={!isEditing("Status")}
-      >
-        <option value="">Select</option>
-        <option value="1">Active</option>
-        <option value="2">Pending</option>
-        <option value="3">Closed</option>
-        <option value="4">Reject</option>
-      </select>
-    </div>
+          <div className="card-body row">
+            <div className="col-md-6 mb-2">
+              <label>Loan Status</label>
+              <select
+                className="form-control"
+                value={
+                  isEditing("Status")
+                    ? editableData.loan_status || ""
+                    : loan.status || "-NA-"
+                }
+                onChange={(e) =>
+                  setEditableData((prev) => ({
+                    ...prev,
+                    loan_status: e.target.value,
+                  }))
+                }
+                disabled={!isEditing("Status")}
+              >
+                <option value="">Select</option>
+                <option value="1">Active</option>
+                <option value="2">Pending</option>
+                <option value="3">Closed</option>
+                <option value="4">Reject</option>
+              </select>
+            </div>
 
-    <div className="col-md-6 mb-2">
-      <label>Disbursal Status</label>
-      <select
-        className="form-control"
-        value={
-          isEditing("Status")
-            ? editableData.disbursal_status || ""
-            : loan.disbursal_status || "-NA-"
-        }
-        onChange={(e) =>
-          setEditableData((prev) => ({
-            ...prev,
-            disbursal_status: e.target.value,
-          }))
-        }
-        disabled={!isEditing("Status")}
-      >
-        <option value="">Select</option>
-        <option value="1">Loan Approved</option>
-        <option value="2">Loan Processing</option>
-        <option value="3">Loan Processed</option>
-      </select>
-    </div>
+            <div className="col-md-6 mb-2">
+              <label>Disbursal Status</label>
+              <select
+                className="form-control"
+                value={
+                  isEditing("Status")
+                    ? editableData.disbursal_status || ""
+                    : loan.disbursal_status || "-NA-"
+                }
+                onChange={(e) =>
+                  setEditableData((prev) => ({
+                    ...prev,
+                    disbursal_status: e.target.value,
+                  }))
+                }
+                disabled={!isEditing("Status")}
+              >
+                <option value="">Select</option>
+                <option value="1">Loan Approved</option>
+                <option value="2">Loan Processing</option>
+                <option value="3">Loan Processed</option>
+              </select>
+            </div>
 
-    <div className="col-md-12 mb-2">
-      <label>Comment</label>
-      <textarea
-        className="form-control"
-        value={isEditing("Status") ? editableData.comment || "" : "-"}
-        onChange={(e) =>
-          setEditableData((prev) => ({
-            ...prev,
-            comment: e.target.value,
-          }))
-        }
-        disabled={!isEditing("Status")}
-      />
-    </div>
-  </div>
-</div>
+            <div className="col-md-12 mb-2">
+              <label>Comment</label>
+              <textarea
+                className="form-control"
+                value={isEditing("Status") ? editableData.comment || "" : "-"}
+                onChange={(e) =>
+                  setEditableData((prev) => ({
+                    ...prev,
+                    comment: e.target.value,
+                  }))
+                }
+                disabled={!isEditing("Status")}
+              />
+            </div>
+          </div>
+        </div>
       )}
 
 
@@ -316,24 +322,26 @@ if (!res.data.error && !res.data.message) {
                   <tr key={index} className="text-center">
                     <td>{emi.installmentNo}</td>
                     <td>{emi.dueDate}</td>
-                    <td>₹{emi.emiAmount.toLocaleString()}</td>
+                    {/* <td>₹{emi.emiAmount.toLocaleString()}</td>
                     <td>₹{emi.principalComponent.toLocaleString()}</td>
-                    <td>₹{emi.interestComponent.toLocaleString()}</td>
+                    <td>₹{emi.interestComponent.toLocaleString()}</td> */}
+                    <td>₹{formatCurrency(emi.emiAmount)}</td>
+                    <td>₹{formatCurrency(emi.principalComponent)}</td>
+                    <td>₹{formatCurrency(emi.interestComponent)}</td>
                     <td>
                       <span
-                        className={`badge rounded-pill px-3 py-2 ${
-                          emi.status === "Paid"
+                        className={`badge rounded-pill px-3 py-2 ${emi.status === "Paid"
                             ? "bg-success"
                             : emi.status === "Overdue"
-                            ? "bg-danger"
-                            : "bg-warning text-dark"
-                        }`}
+                              ? "bg-danger"
+                              : "bg-warning text-dark"
+                          }`}
                       >
                         {emi.status}
                       </span>
                     </td>
-                    <td>₹{emi.fullEmiAmount.toLocaleString()}</td>
-                    <td>₹{emi.fullIntrest.toLocaleString()}</td>
+                    <td>₹{formatCurrency(emi.fullEmiAmount)}</td>
+                    <td>₹{formatCurrency(emi.fullIntrest)}</td>
                   </tr>
                 ))
               ) : (
