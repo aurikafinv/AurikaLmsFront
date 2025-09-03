@@ -174,7 +174,7 @@ const LoanView = () => {
           </div>
           <div className="col-md-6">
             <label><strong>Tenure</strong></label>
-            <input className="form-control" disabled value={`${loan.tenure} months`} />
+            <input className="form-control" disabled value={`${loan.tenure} days`} />
           </div>
           <div className="col-md-6">
             <label><strong>Status</strong></label>
@@ -253,7 +253,7 @@ const LoanView = () => {
               </select>
             </div>
 
-            <div className="col-md-6 mb-2">
+            {/* <div className="col-md-6 mb-2">
               <label>Disbursal Status</label>
               <select
                 className="form-control"
@@ -275,7 +275,7 @@ const LoanView = () => {
                 <option value="2">Loan Processing</option>
                 <option value="3">Loan Processed</option>
               </select>
-            </div>
+            </div> */}
 
             <div className="col-md-12 mb-2">
               <label>Comment</label>
