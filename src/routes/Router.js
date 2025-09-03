@@ -210,6 +210,7 @@ import ProductList from "../peday/ProductList.jsx";
 import RejectLoanList from "../peday/RejectedLoanList.jsx";
 import Payment from "../peday/Payment.jsx";
 import Reporting from "../peday/reporting/Reporting.jsx";
+import PayoutRequest from "../peday/PayoutRequest.jsx";
 import CustomerView from "../peday/CustomerView.jsx";
 import LoanView from "../peday/LonaView.jsx";
 import DisbursementView from "../peday/DisbursementView.jsx";
@@ -247,6 +248,7 @@ const ThemeRoutes = [
       { path: "/RejectLoanList", element: <ProtectedRoute element={<RejectLoanList />} privilegeKey="rejectTabView" /> },
       { path: "/Payment", element: <ProtectedRoute element={<Payment />} privilegeKey="paymentTabView" /> },
       { path: "/Reporting", element: <ProtectedRoute element={<Reporting />} privilegeKey="reportingTabView" /> },
+      { path: "/PayoutRequest", element: <ProtectedRoute element={<PayoutRequest />} privilegeKey="payoutRequestTabView" /> },
 
       // Detail views
       { path: "/CustomerView", element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },
