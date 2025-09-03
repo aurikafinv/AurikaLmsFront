@@ -55,6 +55,7 @@ export const URL = {
 
 
 
+      SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
 
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
 
