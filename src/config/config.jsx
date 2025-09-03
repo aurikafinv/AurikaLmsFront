@@ -40,7 +40,7 @@ const CONFIG_MAP = {
   },
   "lms.peday.money": {
     ENV_LABEL: "prod",
-    API_BASE_URL: "https://api.peday.money", // production backend
+    API_BASE_URL: "https://api.peday.money", // production backend start
   }
 };
 
