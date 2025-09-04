@@ -39,9 +39,12 @@ export const URL = {
       UPDATE_USER_PRIVILEGE: `${baseUrl}/privilege/update_privilege`,
       ASSIGN_BULK_PRIVILEGE: `${baseUrl}/login/assign_bulk_privilege`,
       GET_TODAY_EMI: `${baseUrl}/emi/emiYesterday`,
-      CIBIL_VIEW: `${baseUrl}/jsonReport/cibilView`,
+      CIBIL_VIEW: `${baseUrl}/jsonReport/generate-cibil-pdf`,
+
       DIGILOCKER_VIEW: `${baseUrl}/jsonReport/digilockerView`,
       ONEMONEY_VIEW: `${baseUrl}/jsonReport/oneMoneySalaryView`,
+      DISBURSAL_STATUS: `${baseUrl}/disbursal/Status`,
+
 
 
       PAYMENT_LINK: `${baseUrl}/payin/create-link`,
