@@ -94,6 +94,11 @@ const Header = () => {
              {privilegeList.payoutRequestTabView && (
              <DropdownItem onClick={() => navigate("/payoutrequest")}> <i className="bi bi-wallet2 me-2"></i>Payout Request</DropdownItem>
             )}
+  <DropdownItem onClick={() => navigate("/Blocked")}>
+    <i className="bi bi-geo-alt-fill me-2"></i> Blocked Areas
+  </DropdownItem>
+
+
              <DropdownItem divider />
              
             <DropdownItem onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Logout</DropdownItem>
