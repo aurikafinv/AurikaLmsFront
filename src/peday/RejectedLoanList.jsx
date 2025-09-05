@@ -72,7 +72,7 @@ const RejectLoanList = () => {
         <table className="table table-bordered table-hover align-middle">
           <thead className="table-dark">
             <tr>
-              <th>#</th>
+              <th>S.No.</th>
               <th>Customer Name</th>
               <th>Loan Type</th>
               <th>Amount</th>

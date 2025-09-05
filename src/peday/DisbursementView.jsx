@@ -61,9 +61,7 @@ const DisbursementView = () => {
     <div className="col-md-6"><strong>Aadhaar Number:</strong> {customer.aadhaar_number || '-'}</div>
     <div className="col-md-6"><strong>PAN Number:</strong> {customer.pan_number || '-'}</div>
     <div className="col-md-6"><strong>PIN Code:</strong> {customer.pin_code || '-'}</div>
-    <div className="col-md-6"><strong>City ID:</strong> {customer.city_id || '-'}</div>
     <div className="col-md-6"><strong>Occupation:</strong> {customer.occupation || '-'}</div>
-    <div className="col-md-6"><strong>Source:</strong> {customer.source || '-'}</div>
     <div className="col-md-12"><strong>Address:</strong> {customer.address || '-'}</div>
     <div className="col-md-6"><strong>Status:</strong> {customer.status || '-'}</div>
     <div className="col-md-6"><strong>Created Date:</strong> {customer.created_date || '-'}</div>
@@ -78,7 +76,7 @@ const DisbursementView = () => {
 
     <div className="col-md-6">
       <label><strong>Loan ID</strong></label>
-      <input className="form-control" disabled value={`#${loan.id || ''}`} />
+      <input className="form-control" disabled value={`${loan.id || ''}`} />
     </div>
 
     <div className="col-md-6">
@@ -123,7 +121,7 @@ const DisbursementView = () => {
 
     <div className="col-md-6">
       <label><strong>Tenure</strong></label>
-      <input className="form-control" disabled value={`${loan.tenure || 0} months`} />
+      <input className="form-control" disabled value={`${loan.tenure || 0} days`} />
     </div>
 
     <div className="col-md-6">
@@ -147,59 +145,22 @@ const DisbursementView = () => {
     </div>
 
     <div className="col-md-6">
-      <label><strong>UTM Source</strong></label>
-      <input className="form-control" disabled value={loan.utm_source || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>UTR</strong></label>
-      <input className="form-control" disabled value={loan.utr || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Mandate ID</strong></label>
-      <input className="form-control" disabled value={loan.mandate_id || ''} />
-    </div>
-
-    <div className="col-md-6">
       <label><strong>UMRN Number</strong></label>
       <input className="form-control" disabled value={loan.umrn_number || ''} />
     </div>
 
-    <div className="col-md-6">
-      <label><strong>Other Deduction</strong></label>
-      <input className="form-control" disabled value={loan.other_deduction || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Other Deduction Type</strong></label>
-      <input className="form-control" disabled value={loan.other_deduction_type || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Broken Days</strong></label>
-      <input className="form-control" disabled value={loan.broken_days || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Broken Amount</strong></label>
-      <input className="form-control" disabled value={`₹${loan.broken_amount?.toLocaleString() || '0'}`} />
-    </div>
+    
 
     <div className="col-md-6">
       <label><strong>Processing Fee</strong></label>
       <input className="form-control" disabled value={`₹${loan.processing_fee?.toLocaleString() || '0'}`} />
     </div>
 
-    <div className="col-md-6">
+    {/* <div className="col-md-6">
       <label><strong>Processing Fee Charge</strong></label>
       <input className="form-control" disabled value={`₹${loan.processing_fee_charge?.toLocaleString() || '0'}`} />
-    </div>
+    </div> */}
 
-    <div className="col-md-6">
-      <label><strong>Collection Fee</strong></label>
-      <input className="form-control" disabled value={`₹${loan.collection_fee?.toLocaleString() || '0'}`} />
-    </div>
 
     <div className="col-md-6">
       <label><strong>Approved Date</strong></label>
@@ -225,10 +186,7 @@ const DisbursementView = () => {
       />
     </div>
 
-    <div className="col-md-6">
-      <label><strong>Customer Status</strong></label>
-      <input className="form-control" disabled value={loan.customer_status || ''} />
-    </div>
+   
 
     <div className="col-md-6">
       <label><strong>Create Date</strong></label>
@@ -241,24 +199,13 @@ const DisbursementView = () => {
     </div>
 
     <div className="col-md-6">
-      <label><strong>Type</strong></label>
-      <input className="form-control" disabled value={loan.type || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>SGST</strong></label>
-      <input className="form-control" disabled value={loan.s_gst || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>CGST</strong></label>
-      <input className="form-control" disabled value={loan.c_gst || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>IGST</strong></label>
-      <input className="form-control" disabled value={loan.i_gst || ''} />
-    </div>
+  <label><strong>Total GST</strong></label>
+  <input
+    className="form-control fw-bold"
+    disabled
+    value={`₹${loan.total_gst?.toLocaleString() || '0'}`}
+  />
+</div>
 
   </div>
 </div>
@@ -309,21 +256,6 @@ const DisbursementView = () => {
     </div>
 
     <div className="col-md-6">
-      <label><strong>Status Code</strong></label>
-      <input className="form-control" disabled value={disbursal.status_code || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>UTR</strong></label>
-      <input className="form-control" disabled value={disbursal.utr || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Tracking ID</strong></label>
-      <input className="form-control" disabled value={disbursal.tracking_id || ''} />
-    </div>
-
-    <div className="col-md-6">
       <label><strong>Fund Account ID</strong></label>
       <input className="form-control" disabled value={disbursal.fund_account_id || ''} />
     </div>
@@ -349,17 +281,7 @@ const DisbursementView = () => {
     </div>
 
     <div className="col-md-6">
-      <label><strong>Description</strong></label>
-      <input className="form-control" disabled value={disbursal.description || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Notes Key 1</strong></label>
-      <input className="form-control" disabled value={disbursal.notes_key1 || ''} />
-    </div>
-
-    <div className="col-md-6">
-      <label><strong>Failed Reason</strong></label>
+      <label><strong>Payout Reason</strong></label>
       <input className="form-control" disabled value={disbursal.failed_reason || ''} />
     </div>
 

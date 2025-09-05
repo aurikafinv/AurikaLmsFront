@@ -1281,7 +1281,7 @@ const CustomerView = () => {
           </div>
           <div className="card-body">
             {/* CIBIL Report row */}
-            <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
+            {/* <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
               <span>CIBIL Report</span>
               <button
                 className="btn btn-sm btn-primary"
@@ -1300,7 +1300,77 @@ const CustomerView = () => {
               >
                 View
               </button>
+            </div> */}
+
+
+            {/* CIBIL Report row */}
+            <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
+              <span>CIBIL Report</span>
+              <button
+                className="btn btn-sm btn-primary"
+                onClick={async () => {
+                  try {
+                    const res = await axiosInstance.get(URL.CIBIL_VIEW, {
+                      params: { customer_id },
+                    });
+
+                    // Expecting: { status: "success", url: "http://..." }
+                    if (res.data?.url) {
+                      setModal({
+                        show: true,
+                        title: "CIBIL Report",
+                        contentUrl: res.data.url, // ✅ use the PDF link
+                      });
+                    } else {
+                      toast.error("No CIBIL report available");
+                    }
+                  } catch (err) {
+                    console.error(err);
+                    toast.error("Failed to load CIBIL report");
+                  }
+                }}
+              >
+                View
+              </button>
             </div>
+
+            {/* Modal */}
+            {modal.show && (
+              <div
+                className="modal fade show"
+                style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+                onClick={() => setModal({ ...modal, show: false })}
+              >
+                <div
+                  className="modal-dialog modal-xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="modal-content">
+                    <div className="modal-header">
+                      <h5 className="modal-title">{modal.title}</h5>
+                      <button
+                        type="button"
+                        className="btn-close"
+                        onClick={() => setModal({ ...modal, show: false })}
+                      />
+                    </div>
+                    <div className="modal-body" style={{ height: "80vh" }}>
+                      {modal.contentUrl ? (
+                        <object
+                          data={modal.contentUrl}
+                          type="application/pdf"
+                          width="100%"
+                          height="100%"
+                        />
+                      ) : (
+                        <p>No document available</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
 
 
             {/* OneMoney Report row */}
@@ -1482,7 +1552,6 @@ const CustomerView = () => {
 export default CustomerView;
 
 
-//arvibd
 
 
 
