@@ -144,6 +144,7 @@ const Login = () => {
 
   const [, setError] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -247,26 +248,54 @@ const Login = () => {
           onBlur={(e) => (e.target.style.border = "1px solid #ddd")}
         />
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-          style={{
-            padding: "14px",
-            marginBottom: "12px",
-            border: "1px solid #ddd",
-            borderRadius: "8px",
-            fontSize: "15px",
-            outline: "none",
-            transition: "0.3s",
-          }}
-          onFocus={(e) => (e.target.style.border = "1px solid #3498db")}
-          onBlur={(e) => (e.target.style.border = "1px solid #ddd")}
-        />
-
+        <div style={{ position: "relative", marginBottom: "12px" }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                value={form.password}
+                onChange={handleChange}
+                required
+                style={{
+                  padding: "14px",
+                  width: "100%",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  fontSize: "15px",
+                  outline: "none",
+                  transition: "0.3s",
+                  paddingRight: "40px", // space for icon
+                }}
+                onFocus={(e) => (e.target.style.border = "1px solid #3498db")}
+                onBlur={(e) => (e.target.style.border = "1px solid #ddd")}
+              />
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: "absolute",
+                  right: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  cursor: "pointer",
+                  width: "20px",
+                  height: "20px",
+                  color: "#555",
+                }}
+              >
+                {showPassword ? (
+                  // Eye with slash (hide)
+                  <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 6.5c3.79 0 7.17 2.13 8.82 5.5-1.05 2.17-2.77 3.93-4.87 4.93l1.45 1.45c2.53-1.24 4.54-3.36 5.6-5.96C21.17 8.63 16.91 5.5 12 5.5c-1.5 0-2.92.31-4.2.86l1.47 1.47C10.24 7.32 11.11 7 12 7zM2.1 2.1L0.69 3.51l3.36 3.36C2.39 8.12 1.17 9.95.58 12c1.61 4.06 5.48 7 10.42 7 1.92 0 3.72-.51 5.27-1.41l3.8 3.8 1.41-1.41L2.1 2.1zM12 15c-.82 0-1.54-.32-2.07-.85l-1.49-1.49C8.18 12.19 8 12.59 8 13c0 1.1.9 2 2 2 .41 0 .81-.18 1.34-.44l1.49 1.49C13.54 14.68 12.82 15 12 15z"/>
+                  </svg>
+                ) : (
+                  // Eye (show)
+                  <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 4.5C7.05 4.5 2.83 7.64 1.17 12c1.66 4.36 5.88 7.5 10.83 7.5s9.17-3.14 10.83-7.5C21.17 7.64 16.95 4.5 12 4.5zm0 12c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                  </svg>
+                )}
+              </span>
+              </div>
         {/* Forgot Password */}
         <span
           onClick={() => setShowPopup(true)}
