@@ -218,6 +218,8 @@ import EmployeeView from "../peday/EmployeeView.jsx";
 import EmployeeForm from "../peday/EmployeeForm.jsx";
 import Privilege from "../peday/Privilege.jsx";
 import AddProduct from "../peday/AddProduct.jsx";
+import Blocked from "../peday/default/Blocked.jsx";
+
 
 // Lazy load layout
 const FullLayout = lazy(() => import("../layouts/FullLayout.js"));
@@ -249,6 +251,8 @@ const ThemeRoutes = [
       { path: "/Payment", element: <ProtectedRoute element={<Payment />} privilegeKey="paymentTabView" /> },
       { path: "/Reporting", element: <ProtectedRoute element={<Reporting />} privilegeKey="reportingTabView" /> },
       { path: "/PayoutRequest", element: <ProtectedRoute element={<PayoutRequest />} privilegeKey="payoutRequestTabView" /> },
+     // Inside ThemeRoutes children
+{ path: "/Blocked", element: <ProtectedRoute element={<Blocked />} /> },
 
       // Detail views
       { path: "/CustomerView", element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },
