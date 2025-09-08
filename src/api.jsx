@@ -56,7 +56,7 @@ export const URL = {
       LOAN_AGREEMENT: `${baseUrl}/agreement/generate`,
       KFS_AGREEMENT: `${baseUrl}/kfs-agreement/generate`,
 
-
+      DISBURSAL_REPORTING: `${baseUrl}/reporting/disbursement_summary`,
 
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
