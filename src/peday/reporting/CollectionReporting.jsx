@@ -78,7 +78,7 @@ const PaymentsReporting = () => {
     saveAs(blob, "Payments_Report.xlsx");
   };
 
-  // ✅ Calculate totals for numeric columns
+  // ✅ Totals
   const totals = data.reduce(
     (acc, row) => {
       acc.total_payment += row.total_payment_amount || 0;
@@ -104,7 +104,7 @@ const PaymentsReporting = () => {
 
   return (
     <>
-      {/* Filters */}
+      {/* Filters (unchanged) */}
       <div
         style={{
           display: "flex",
@@ -117,9 +117,7 @@ const PaymentsReporting = () => {
       >
         {/* Filter Type Dropdown */}
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <label style={{ fontSize: "12px", fontWeight: "500" }}>
-            Filter Type
-          </label>
+          <label style={{ fontSize: "12px", fontWeight: "500" }}>Filter Type</label>
           <Input
             type="select"
             className="form-control-alternative form-control"
@@ -228,80 +226,83 @@ const PaymentsReporting = () => {
         </div>
       </div>
 
-      {/* Table */}
-      
-    <div style={{ overflowX: "auto", width: "100%" }}>
-  <Table bordered striped hover style={{ minWidth: "1200px" }}>
+     {/* Table */}
+<div style={{ overflowX: "auto", width: "100%" }}>
+  <Table bordered striped hover responsive style={{ whiteSpace: "nowrap" }}>
     <thead>
-      <tr>
-        <th style={{ whiteSpace: "nowrap" }}>S.No.</th>
-        <th style={{ whiteSpace: "nowrap" }}>Payment ID</th>
-        <th style={{ whiteSpace: "nowrap" }}>Customer ID</th>
-        <th style={{ whiteSpace: "nowrap" }}>Tran Date</th>
-        <th style={{ whiteSpace: "nowrap" }}>Tran ID</th>
-        <th style={{ whiteSpace: "nowrap" }}>Total Payment</th>
-        <th style={{ whiteSpace: "nowrap" }}>Extra Amount</th>
-        <th style={{ whiteSpace: "nowrap" }}>Settled Amount</th>
-        <th style={{ whiteSpace: "nowrap" }}>Principal Settled</th>
-        <th style={{ whiteSpace: "nowrap" }}>Interest Settled</th>
-        <th style={{ whiteSpace: "nowrap" }}>Fees Settled</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {data.length > 0 && !data[0]?.message ? (
-        <>
-          {data.map((row, i) => (
-            <tr key={i}>
-              <td style={{ whiteSpace: "nowrap" }}>{i + 1}</td>
-              <td style={{ whiteSpace: "nowrap" }}>{row.payment_id}</td>
-              <td style={{ whiteSpace: "nowrap" }}>{row.customer_id}</td>
-              <td style={{ whiteSpace: "nowrap" }}>{row.tran_date}</td>
-              <td style={{ whiteSpace: "nowrap" }}>{row.tran_id}</td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_payment_amount?.toFixed(2) || "0.00"}
-              </td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_extra_amount?.toFixed(2) || "0.00"}
-              </td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_settled_amount?.toFixed(2) || "0.00"}
-              </td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_principal_settled?.toFixed(2) || "0.00"}
-              </td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_interest_settled?.toFixed(2) || "0.00"}
-              </td>
-              <td style={{ whiteSpace: "nowrap" }}>
-                ₹{row.total_fees_settled?.toFixed(2) || "0.00"}
-              </td>
+            <tr>
+              <th>S.No.</th>
+              <th>Payment ID</th>
+              <th>Customer ID</th>
+              <th>Customer Name</th>
+              <th>DOB</th>
+              <th>Phone</th>
+              <th>PAN</th>
+              <th>Loan ID</th>
+              <th>Loan Amount</th>
+              <th>Disbursed Date</th>
+              <th>Tenure</th>
+              <th>ROI</th>
+              <th>Tran Date</th>
+              <th>Tran ID</th>
+              <th>Total Payment</th>
+              <th>Extra Amount</th>
+              <th>Settled Amount</th>
+              <th>Principal Settled</th>
+              <th>Interest Settled</th>
+              <th>Fees Settled</th>
             </tr>
-          ))}
+          </thead>
 
-          {/* Totals Row */}
-          <tr style={{ fontWeight: "bold", background: "#f8f9fa" }}>
-            <td colSpan="5" style={{ textAlign: "center", whiteSpace: "nowrap" }}>
-              Totals
-            </td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.total_payment.toFixed(2)}</td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.extra_amount.toFixed(2)}</td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.settled_amount.toFixed(2)}</td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.principal_settled.toFixed(2)}</td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.interest_settled.toFixed(2)}</td>
-            <td style={{ whiteSpace: "nowrap" }}>₹{totals.fees_settled.toFixed(2)}</td>
-          </tr>
-        </>
-      ) : (
-        <tr>
-          <td colSpan="11" style={{ textAlign: "center", whiteSpace: "nowrap" }}>
-            {data[0]?.message || "No data found."}
-          </td>
-        </tr>
-      )}
-    </tbody>
-  </Table>
-</div>
+          <tbody>
+            {data.length > 0 && !data[0]?.message ? (
+              <>
+                {data.map((row, i) => (
+                  <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td>{row.payment_id}</td>
+                    <td>{row.customer_id}</td>
+                    <td>{row.customer_name}</td>
+                    <td>{row.customer_dob}</td>
+                    <td>{row.customer_phone}</td>
+                    <td>{row.customer_pan}</td>
+                    <td>{row.loan_id}</td>
+                    <td>{row.loan_amount}</td>
+                    <td>{row.loan_disbursed_date}</td>
+                    <td>{row.loan_tenure}</td>
+                    <td>{row.loan_roi}</td>
+                    <td>{row.tran_date}</td>
+                    <td>{row.tran_id}</td>
+                    <td>₹{row.total_payment_amount?.toFixed(2) || "0.00"}</td>
+                    <td>₹{row.total_extra_amount?.toFixed(2) || "0.00"}</td>
+                    <td>₹{row.total_settled_amount?.toFixed(2) || "0.00"}</td>
+                    <td>₹{row.total_principal_settled?.toFixed(2) || "0.00"}</td>
+                    <td>₹{row.total_interest_settled?.toFixed(2) || "0.00"}</td>
+                    <td>₹{row.total_fees_settled?.toFixed(2) || "0.00"}</td>
+                  </tr>
+                ))}
+
+                {/* Totals Row */}
+                <tr style={{ fontWeight: "bold", background: "#f8f9fa" }}>
+                  <td colSpan="14" style={{ textAlign: "center" }}>Totals</td>
+                  <td>₹{totals.total_payment.toFixed(2)}</td>
+                  <td>₹{totals.extra_amount.toFixed(2)}</td>
+                  <td>₹{totals.settled_amount.toFixed(2)}</td>
+                  <td>₹{totals.principal_settled.toFixed(2)}</td>
+                  <td>₹{totals.interest_settled.toFixed(2)}</td>
+                  <td>₹{totals.fees_settled.toFixed(2)}</td>
+                </tr>
+              </>
+            ) : (
+              <tr>
+                <td colSpan="20" style={{ textAlign: "center" }}>
+                  {data[0]?.message || "No data found."}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </Table>
+      </div>
     </>
   );
 };
