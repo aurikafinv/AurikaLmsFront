@@ -63,6 +63,12 @@ const CustomerView = () => {
   const isImage = selectedDocUrl?.match(/\.(jpeg|jpg|png|gif)$/i);
 
 
+  const [showSalaryModal, setShowSalaryModal] = useState(false);
+const [salaryDocUrl, setSalaryDocUrl] = useState("");
+const [salaryFileType, setSalaryFileType] = useState("application/pdf");
+
+
+
 
   const fetchCibilReport = async () => {
     try {
@@ -965,8 +971,6 @@ const CustomerView = () => {
         </div>
 
 
-
-
         {/* Bank Details  */}
         <div className="card mt-3">
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -1195,54 +1199,92 @@ const CustomerView = () => {
 
 
 
-        {/* Salary Slip Section */}
-        <div className="card mt-3">
-          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <span>Salary Slips</span>
-            {/* ✅ Upload only salary slips (docTypeId = 22) */}
-            <label className="btn btn-sm btn-success mb-0">
-              Upload Salary Slips
-              <input
-                type="file"
-                hidden
-                multiple
-                onChange={(e) => handleFileSelect(e, 22)} // <-- ensures API only receives docTypeId 22
-              />
-            </label>
-          </div>
-          <div className="card-body">
-            {documents?.salary_slip && documents.salary_slip.length > 0 ? (
-              <ul className="list-group">
-                {documents.salary_slip.map((doc, index) => (
-                  <li
-                    key={index}
-                    className="list-group-item d-flex justify-content-between align-items-center"
-                  >
-                    <span>
-                      {doc.salary_slip_month
-                        ? `Salary Slip (${doc.salary_slip_month})`
-                        : `Salary Slip ${index + 1}`}
-                    </span>
-                    <div>
-                      {privilegeList.customerDocumentsView && (
-                        <button
-                          className="btn btn-sm btn-outline-primary"
-                          onClick={() => handleViewDocument(doc.document_url)}
-                        >
-                          View
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="text-center">
-                <p className="text-muted">No salary slips uploaded</p>
-              </div>
-            )}
-          </div>
+       {/* Salary Slip Section */}
+<div className="card mt-3">
+  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Salary Slips</span>
+  </div>
+  <div className="card-body">
+    {documents?.salary_slip && documents.salary_slip.length > 0 ? (
+      <ul className="list-group">
+        {documents.salary_slip.map((doc, index) => (
+          <li
+            key={index}
+            className="list-group-item d-flex justify-content-between align-items-center"
+          >
+            <span>
+              {doc.salary_slip_month
+                ? `Salary Slip (${doc.salary_slip_month})`
+                : `Salary Slip ${index + 1}`}
+            </span>
+            <div>
+              {/* ✅ New Salary View Button */}
+              {privilegeList.customerDocumentsView && (
+                <button
+                  className="btn btn-sm btn-outline-success"
+                  onClick={() => {
+                    const ext = doc.document_url.split('.').pop().toLowerCase();
+                    let type = "application/pdf";
+                    if (["jpg", "jpeg", "png", "gif", "bmp"].includes(ext)) {
+                      type = "image/png";
+                    }
+                    setSalaryDocUrl(doc.document_url);
+                    setSalaryFileType(type);
+                    setShowSalaryModal(true);
+                  }}
+                >
+                  Salary View
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div className="text-center">
+        <p className="text-muted">No salary slips uploaded</p>
+      </div>
+    )}
+  </div>
+</div>
+
+
+{showSalaryModal && (
+  <div
+    className="modal fade show"
+    style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+    onClick={() => setShowSalaryModal(false)}
+  >
+    <div
+      className="modal-dialog modal-xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">Salary Slip Viewer</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowSalaryModal(false)}
+          />
         </div>
+        <div className="modal-body" style={{ height: "80vh" }}>
+          {salaryDocUrl ? (
+            <object
+              data={salaryDocUrl}
+              type={salaryFileType}
+              width="100%"
+              height="100%"
+            />
+          ) : (
+            <p>No Salary Slip available</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
 
 
 
@@ -1280,27 +1322,7 @@ const CustomerView = () => {
             Third Party Report
           </div>
           <div className="card-body">
-            {/* CIBIL Report row */}
-            {/* <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
-              <span>CIBIL Report</span>
-              <button
-                className="btn btn-sm btn-primary"
-                onClick={async () => {
-                  try {
-                    const res = await axiosInstance.get(URL.CIBIL_VIEW, {
-                      params: { customer_id },
-                    });
-                    setSelectedDocUrl("data:text/html," + encodeURIComponent(res.data));
-                    setShowModal(true);
-                  } catch (err) {
-                    console.error(err);
-                    toast.error("CIBIL report not present");
-                  }
-                }}
-              >
-                View
-              </button>
-            </div> */}
+          
 
 
             {/* CIBIL Report row */}
