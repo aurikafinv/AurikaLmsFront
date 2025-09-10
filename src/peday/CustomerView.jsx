@@ -49,6 +49,7 @@ const CustomerView = () => {
 
 
 
+
   const privilegeList = getPrivilegeList();
   // Document states
   //const [documents, setDocuments] = useState({});
@@ -64,8 +65,35 @@ const CustomerView = () => {
 
 
   const [showSalaryModal, setShowSalaryModal] = useState(false);
-const [salaryDocUrl, setSalaryDocUrl] = useState("");
-const [salaryFileType, setSalaryFileType] = useState("application/pdf");
+  const [salaryDocUrl, setSalaryDocUrl] = useState("");
+  const [salaryFileType, setSalaryFileType] = useState("application/pdf");
+
+  const [digilockerAddress, setDigilockerAddress] = useState(null);
+
+
+
+
+  useEffect(() => {
+    const fetchDigilockerAddress = async () => {
+      try {
+        const res = await axiosInstance.get(URL.DIGILOCKER_ADDRESS, {
+          params: { customer_id },
+        });
+
+
+        // Response structure: { "31": { "0O-SFO-532793": { ... } } }
+        const customerData = res.data?.[customer_id];
+        if (customerData) {
+          const firstKey = Object.keys(customerData)[0]; // e.g., "0O-SFO-532793"
+          setDigilockerAddress(customerData[firstKey]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch Digilocker address", err);
+      }
+    };
+
+    if (customer_id) fetchDigilockerAddress();
+  }, [customer_id]);
 
 
 
@@ -426,7 +454,7 @@ const [salaryFileType, setSalaryFileType] = useState("application/pdf");
       <ToastContainer />
       <div className="container mt-4">
         <div className="d-flex justify-content-between align-items-center">
-          <h3>Customer Profile</h3>
+          <h3>Customer Profile ({customerDetails.customer_id})</h3>
         </div>
 
         {/* Personal Details */}
@@ -574,7 +602,7 @@ const [salaryFileType, setSalaryFileType] = useState("application/pdf");
             return (
               <div key={type} className="card mt-3">
                 <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                  <span>{type} Address</span>
+                  <span>{type} Address Cibil</span>
                   {!isEditing(type) ? (
                     canEdit && (
                       <button
@@ -626,6 +654,61 @@ const [salaryFileType, setSalaryFileType] = useState("application/pdf");
             );
           })}
         </>
+
+
+        {/* Digilocker Address Section */}
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white">Digilocker Address</div>
+          <div className="card-body row">
+            {digilockerAddress ? (
+              <>
+                <div className="col-md-6 mb-2">
+                  <label>Address</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.address || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-6 mb-2">
+                  <label>Landmark</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.landmark || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>District</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.district || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>State</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.state || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>Pincode</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.pincode || "-NA-"}
+                    disabled
+                  />
+                </div>
+              </>
+            ) : (
+              <p className="text-muted">No Digilocker address found</p>
+            )}
+          </div>
+        </div>
+
 
         {/* Professional Details */}
         <div className="card mt-3">
@@ -1199,91 +1282,91 @@ const [salaryFileType, setSalaryFileType] = useState("application/pdf");
 
 
 
-       {/* Salary Slip Section */}
-<div className="card mt-3">
-  <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-    <span>Salary Slips</span>
-  </div>
-  <div className="card-body">
-    {documents?.salary_slip && documents.salary_slip.length > 0 ? (
-      <ul className="list-group">
-        {documents.salary_slip.map((doc, index) => (
-          <li
-            key={index}
-            className="list-group-item d-flex justify-content-between align-items-center"
-          >
-            <span>
-              {doc.salary_slip_month
-                ? `Salary Slip (${doc.salary_slip_month})`
-                : `Salary Slip ${index + 1}`}
-            </span>
-            <div>
-              {/* ✅ New Salary View Button */}
-              {privilegeList.customerDocumentsView && (
-                <button
-                  className="btn btn-sm btn-outline-success"
-                  onClick={() => {
-                    const ext = doc.document_url.split('.').pop().toLowerCase();
-                    let type = "application/pdf";
-                    if (["jpg", "jpeg", "png", "gif", "bmp"].includes(ext)) {
-                      type = "image/png";
-                    }
-                    setSalaryDocUrl(doc.document_url);
-                    setSalaryFileType(type);
-                    setShowSalaryModal(true);
-                  }}
-                >
-                  Salary View
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <div className="text-center">
-        <p className="text-muted">No salary slips uploaded</p>
-      </div>
-    )}
-  </div>
-</div>
+        {/* Salary Slip Section */}
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Salary Slips</span>
+          </div>
+          <div className="card-body">
+            {documents?.salary_slip && documents.salary_slip.length > 0 ? (
+              <ul className="list-group">
+                {documents.salary_slip.map((doc, index) => (
+                  <li
+                    key={index}
+                    className="list-group-item d-flex justify-content-between align-items-center"
+                  >
+                    <span>
+                      {doc.salary_slip_month
+                        ? `Salary Slip (${doc.salary_slip_month})`
+                        : `Salary Slip ${index + 1}`}
+                    </span>
+                    <div>
+                      {/* ✅ New Salary View Button */}
+                      {privilegeList.customerDocumentsView && (
+                        <button
+                          className="btn btn-sm btn-outline-success"
+                          onClick={() => {
+                            const ext = doc.document_url.split('.').pop().toLowerCase();
+                            let type = "application/pdf";
+                            if (["jpg", "jpeg", "png", "gif", "bmp"].includes(ext)) {
+                              type = "image/png";
+                            }
+                            setSalaryDocUrl(doc.document_url);
+                            setSalaryFileType(type);
+                            setShowSalaryModal(true);
+                          }}
+                        >
+                          Salary View
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-center">
+                <p className="text-muted">No salary slips uploaded</p>
+              </div>
+            )}
+          </div>
+        </div>
 
 
-{showSalaryModal && (
-  <div
-    className="modal fade show"
-    style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
-    onClick={() => setShowSalaryModal(false)}
-  >
-    <div
-      className="modal-dialog modal-xl"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div className="modal-content">
-        <div className="modal-header">
-          <h5 className="modal-title">Salary Slip Viewer</h5>
-          <button
-            type="button"
-            className="btn-close"
+        {showSalaryModal && (
+          <div
+            className="modal fade show"
+            style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
             onClick={() => setShowSalaryModal(false)}
-          />
-        </div>
-        <div className="modal-body" style={{ height: "80vh" }}>
-          {salaryDocUrl ? (
-            <object
-              data={salaryDocUrl}
-              type={salaryFileType}
-              width="100%"
-              height="100%"
-            />
-          ) : (
-            <p>No Salary Slip available</p>
-          )}
-        </div>
-      </div>
-    </div>
-  </div>
-)}
+          >
+            <div
+              className="modal-dialog modal-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Salary Slip Viewer</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowSalaryModal(false)}
+                  />
+                </div>
+                <div className="modal-body" style={{ height: "80vh" }}>
+                  {salaryDocUrl ? (
+                    <object
+                      data={salaryDocUrl}
+                      type={salaryFileType}
+                      width="100%"
+                      height="100%"
+                    />
+                  ) : (
+                    <p>No Salary Slip available</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
 
 
@@ -1322,7 +1405,7 @@ const [salaryFileType, setSalaryFileType] = useState("application/pdf");
             Third Party Report
           </div>
           <div className="card-body">
-          
+
 
 
             {/* CIBIL Report row */}
