@@ -61,7 +61,10 @@ export const URL = {
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
 
-      REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
+      REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
+      DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
+
+
 
 
 
