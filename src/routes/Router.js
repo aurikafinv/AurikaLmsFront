@@ -252,7 +252,7 @@ const ThemeRoutes = [
       { path: "/Reporting", element: <ProtectedRoute element={<Reporting />} privilegeKey="reportingTabView" /> },
       { path: "/PayoutRequest", element: <ProtectedRoute element={<PayoutRequest />} privilegeKey="payoutRequestTabView" /> },
      // Inside ThemeRoutes children
-{ path: "/Blocked", element: <ProtectedRoute element={<Blocked />} /> },
+      { path: "/Blocked", element: <ProtectedRoute element={<Blocked />} privilegeKey="blockTabView"/> },
 
       // Detail views
       { path: "/CustomerView", element: <ProtectedRoute element={<CustomerView />} privilegeKey="customerDetailsView" /> },

@@ -25,6 +25,8 @@ const getPrivilegeList = () => {
     reportingTabView: !!privilege["Q8VWM6XT"],
     payoutRequestTabView: !!privilege["JLQSXWYQ"],
 
+    blockTabView: !!privilege["Q8W7616P"],
+
     
     productEdit: privilege["WDU2QSMM"] === 2,
     employeeEdit: privilege["2KQGMEZO"] === 2,
