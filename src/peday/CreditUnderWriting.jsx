@@ -1,130 +1,134 @@
-import React, { useState, useEffect } from 'react';
+// import React, { useState } from "react";
+// import { useNavigate } from "react-router-dom";
 
-const CreditUnderwriting = ({ customerId }) => {
-  const [formData, setFormData] = useState({
-    income: '',
-    employmentType: '',
-    loanAmount: '',
-    loanPurpose: '',
-    creditScore: '',
-    remarks: '',
-  });
+// const CreditUnderwriting = () => {
+//   const navigate = useNavigate();
+//   const [customerId, setCustomerId] = useState("");
+//   const [loanId, setLoanId] = useState("");
 
-  useEffect(() => {
-    const dummyData = {
-      income: '45000',
-      employmentType: 'Salaried',
-      loanAmount: '500000',
-      loanPurpose: 'Home Renovation',
-      creditScore: '750',
-      remarks: 'Good profile',
-    };
-    setFormData(dummyData);
-  }, []);
+//   const handleViewRuleEngine = () => {
+//     if (!customerId || !loanId) {
+//       alert("Please enter both Customer ID and Loan ID");
+//       return;
+//     }
+//     navigate(`/RuleEngine?customerId=${customerId}&loanId=${loanId}`);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+//   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Updating data:', formData, 'for customer:', customerId);
-    alert('Credit Underwriting Data Updated Successfully!');
+//   return (
+//     <div className="container mt-4">
+//       <h4 className="mb-3">Credit Underwriting</h4>
+
+//       <div className="row mb-3">
+//         <div className="col-md-4">
+//           <input
+//             type="text"
+//             className="form-control"
+//             placeholder="Enter Customer ID"
+//             value={customerId}
+//             onChange={(e) => setCustomerId(e.target.value)}
+//           />
+//         </div>
+//         <div className="col-md-4">
+//           <input
+//             type="text"
+//             className="form-control"
+//             placeholder="Enter Loan ID"
+//             value={loanId}
+//             onChange={(e) => setLoanId(e.target.value)}
+//           />
+//         </div>
+//         <div className="col-md-4">
+//           <button
+//             type="button"
+//             className="btn btn-outline-primary px-4"
+//             onClick={handleViewRuleEngine}
+//           >
+//             View Rule Engine
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default CreditUnderwriting;
+
+
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+const CreditUnderwriting = () => {
+  const navigate = useNavigate();
+  const [customerId, setCustomerId] = useState("");
+  const [loanId, setLoanId] = useState("");
+  const [showInputs, setShowInputs] = useState(false);
+
+  const handleViewClick = () => {
+    // First click shows inputs
+    if (!showInputs) {
+      setShowInputs(true);
+      return;
+    }
+
+    // When inputs are visible, validate and navigate
+    if (!customerId || !loanId) {
+      alert("Please enter both Customer ID and Loan ID");
+      return;
+    }
+
+    navigate(`/RuleEngine?customerId=${customerId}&loanId=${loanId}`);
   };
 
   return (
     <div className="container mt-4">
-      <div className="card shadow-sm">
-        <div className="card-header bg-primary text-white">
-          Credit Underwriting - Customer #{customerId}
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit}>
-            <div className="row g-3 mb-3">
-              <div className="col-md-4">
-                <label className="form-label"><strong>Monthly Income</strong></label>
-                <input
-                  type="number"
-                  name="income"
-                  className="form-control"
-                  value={formData.income}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label"><strong>Employment Type</strong></label>
-                <select
-                  className="form-select"
-                  name="employmentType"
-                  value={formData.employmentType}
-                  onChange={handleChange}
-                  required
+      <h4 className="mb-3">Credit Underwriting</h4>
+
+      <div className="row">
+        {/* Rule Engine Box */}
+        <div className="col-md-3">
+          <div className="card shadow-sm">
+            <div className="card-body text-center">
+              <h6 className="text-uppercase text-muted mb-2">Rule Engine</h6>
+
+              {!showInputs ? (
+                <span
+                  className="text-primary"
+                  style={{ cursor: "pointer" }}
+                  onClick={handleViewClick}
                 >
-                  <option value="">Select</option>
-                  <option value="Salaried">Salaried</option>
-                  <option value="Self Employed">Self Employed</option>
-                  <option value="Business">Business</option>
-                </select>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label"><strong>Loan Amount</strong></label>
-                <input
-                  type="number"
-                  name="loanAmount"
-                  className="form-control"
-                  value={formData.loanAmount}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+                  View
+                </span>
+              ) : (
+                <div>
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="Enter Customer ID"
+                    value={customerId}
+                    onChange={(e) => setCustomerId(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="Enter Loan ID"
+                    value={loanId}
+                    onChange={(e) => setLoanId(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={handleViewClick}
+                  >
+                    Go to Rule Engine
+                  </button>
+                </div>
+              )}
             </div>
-
-            <div className="row g-3 mb-3">
-              <div className="col-md-4">
-                <label className="form-label"><strong>Loan Purpose</strong></label>
-                <input
-                  type="text"
-                  name="loanPurpose"
-                  className="form-control"
-                  value={formData.loanPurpose}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label"><strong>Credit Score</strong></label>
-                <input
-                  type="number"
-                  name="creditScore"
-                  className="form-control"
-                  value={formData.creditScore}
-                  onChange={handleChange}
-                  min={300}
-                  max={900}
-                  required
-                />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label"><strong>Remarks</strong></label>
-                <input
-                  type="text"
-                  name="remarks"
-                  className="form-control"
-                  value={formData.remarks}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
-
-            <div className="text-end mt-4">
-              <button type="submit" className="btn btn-success px-4">
-                Update & Save
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
+
+        {/* You can add more boxes here just like Bureau Reports, etc. */}
       </div>
     </div>
   );
