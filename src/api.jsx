@@ -60,7 +60,9 @@ export const URL = {
 
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
+      RULE_ENGINE: `${baseUrl}/rule/engine`,
 
+      
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
       DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
      CUSTOMER_EYE_VIEW: `${baseUrl}/jsonReport/aadhaar_from_digilocker`,
