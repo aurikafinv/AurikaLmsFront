@@ -63,6 +63,8 @@ export const URL = {
 
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
       DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
+     CUSTOMER_EYE_VIEW: `${baseUrl}/jsonReport/aadhaar_from_digilocker`,
+
 
 
 

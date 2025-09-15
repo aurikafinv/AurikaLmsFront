@@ -7,6 +7,10 @@ import 'react-toastify/dist/ReactToastify.css';
 import getPrivilegeList from "./PrivilegeList";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { BsFillEyeFill } from "react-icons/bs";
+import dummyAadhar from "../assets/images/goverment1.jpg";
+
+
 
 const occupationLabels = {
   1: 'Salaried',
@@ -69,6 +73,11 @@ const CustomerView = () => {
   const [salaryFileType, setSalaryFileType] = useState("application/pdf");
 
   const [digilockerAddress, setDigilockerAddress] = useState(null);
+  const [eyeModalOpen, setEyeModalOpen] = React.useState(false);
+  const [showEyeModal, setShowEyeModal] = useState(false);
+const [eyeData, setEyeData] = useState(null);
+
+
 
 
 
@@ -453,9 +462,31 @@ const CustomerView = () => {
     <div className="container mt-4">
       <ToastContainer />
       <div className="container mt-4">
+        <div className='row'>
+          <div className='col-md-11'>
         <div className="d-flex justify-content-between align-items-center">
           <h3>Customer Profile ({customerDetails.customer_id})</h3>
         </div>
+        </div>
+        <div className='col-md-1'>
+  <div
+    className='eyee'
+    style={{ cursor: "pointer" }}
+    onClick={async () => {
+      try {
+        const res = await axiosInstance.get(URL.CUSTOMER_EYE_VIEW, {
+          params: { customer_id: customerDetails.customer_id }
+        });
+        setEyeData(res.data);
+        setShowEyeModal(true);
+      } catch (err) {
+        toast.error("Failed to load extra customer data");
+      }
+    }}
+  >
+    <BsFillEyeFill />
+  </div>
+</div>
 
         {/* Personal Details */}
         <div className="card mt-3">
@@ -1331,6 +1362,134 @@ const CustomerView = () => {
           </div>
         </div>
 
+        {/* eyeee */}
+
+      {showEyeModal && (
+  <div
+    className="modal fade show"
+    style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+    onClick={() => setShowEyeModal(false)}
+  >
+    <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">Aadhaar Preview</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowEyeModal(false)}
+          />
+        </div>
+        <div className="modal-body d-flex justify-content-center">
+          {eyeData ? (
+            <div
+              style={{
+                width: "700px",
+                height: "300px",
+                position: "relative",
+                backgroundImage: `url(${require("../assets/images/goverment1.jpg")})`,
+                backgroundSize: "100% 100%",
+                backgroundRepeat: "no-repeat",
+                border: "1px solid #000"
+              }}
+            >
+              {/* === PHOTO (Base64) === */}
+              {eyeData.photo && (
+                <img
+                  src={`data:image/jpeg;base64,${eyeData.photo}`}
+                  alt="User"
+                  style={{
+                    position: "absolute",
+                    top: "95px",
+                    left: "35px",
+                    width: "95px",
+                    height: "110px",
+                    border: "1px solid #000",
+                    objectFit: "cover"
+                  }}
+                />
+              )}
+
+              {/* === NAME === */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: "95px",
+                  left: "150px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.name}
+              </div>
+
+              {/* === DOB === */}
+              <div style={{ position: "absolute", top: "120px", left: "150px" }}>
+                <b>DOB:</b> {eyeData.dob}
+              </div>
+
+              {/* === GENDER === */}
+              <div style={{ position: "absolute", top: "145px", left: "150px" }}>
+                {eyeData.gender}
+              </div>
+
+              {/* === AADHAAR NUMBER LEFT === */}
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "55px",
+                  left: "60px",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.uid}
+              </div>
+
+              {/* === AADHAAR NUMBER RIGHT === */}
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "55px",
+                  right: "60px",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.uid}
+              </div>
+
+              {/* === ADDRESS BLOCK === */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: "95px",
+                  left: "420px",
+                  width: "40%",
+                  lineHeight: "1.4",
+                  fontSize: "14px"
+                }}
+              >
+                <b>Address:</b>
+                <br />
+                {eyeData.address || "-NA-"}
+              </div>
+
+              {/* === FATHER NAME === */}
+              <div style={{ position: "absolute", top: "170px", left: "420px" }}>
+                S/O: {eyeData.father_name || "-NA-"}
+              </div>
+            </div>
+          ) : (
+            <p>No Aadhaar data available</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
 
         {showSalaryModal && (
           <div
@@ -1648,6 +1807,7 @@ const CustomerView = () => {
           </div>
 
         )}
+      </div>
       </div>
     </div>
   );
