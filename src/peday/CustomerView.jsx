@@ -195,7 +195,7 @@ const [eyeData, setEyeData] = useState(null);
 
     try {
       if (Number(pendingTypeId) === SALARY_SLIP_TYPE_ID) {
-        // ✅ Salary slip: upload each file directly
+        // ✅ Salary slip: upload each file directlyokay
         for (const file of pendingFiles) {
           const formData = new FormData();
           formData.append("file", file);
