@@ -7,6 +7,10 @@ import 'react-toastify/dist/ReactToastify.css';
 import getPrivilegeList from "./PrivilegeList";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { BsFillEyeFill } from "react-icons/bs";
+import dummyAadhar from "../assets/images/goverment1.jpg";
+
+
 
 const occupationLabels = {
   1: 'Salaried',
@@ -49,6 +53,7 @@ const CustomerView = () => {
 
 
 
+
   const privilegeList = getPrivilegeList();
   // Document states
   //const [documents, setDocuments] = useState({});
@@ -61,6 +66,44 @@ const CustomerView = () => {
   const handleZoomReset = () => setZoomLevel(1);
 
   const isImage = selectedDocUrl?.match(/\.(jpeg|jpg|png|gif)$/i);
+
+
+  const [showSalaryModal, setShowSalaryModal] = useState(false);
+  const [salaryDocUrl, setSalaryDocUrl] = useState("");
+  const [salaryFileType, setSalaryFileType] = useState("application/pdf");
+
+  const [digilockerAddress, setDigilockerAddress] = useState(null);
+  const [eyeModalOpen, setEyeModalOpen] = React.useState(false);
+  const [showEyeModal, setShowEyeModal] = useState(false);
+const [eyeData, setEyeData] = useState(null);
+
+
+
+
+
+
+  useEffect(() => {
+    const fetchDigilockerAddress = async () => {
+      try {
+        const res = await axiosInstance.get(URL.DIGILOCKER_ADDRESS, {
+          params: { customer_id },
+        });
+
+
+        // Response structure: { "31": { "0O-SFO-532793": { ... } } }
+        const customerData = res.data?.[customer_id];
+        if (customerData) {
+          const firstKey = Object.keys(customerData)[0]; // e.g., "0O-SFO-532793"
+          setDigilockerAddress(customerData[firstKey]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch Digilocker address", err);
+      }
+    };
+
+    if (customer_id) fetchDigilockerAddress();
+  }, [customer_id]);
+
 
 
 
@@ -419,9 +462,31 @@ const CustomerView = () => {
     <div className="container mt-4">
       <ToastContainer />
       <div className="container mt-4">
+        <div className='row'>
+          <div className='col-md-11'>
         <div className="d-flex justify-content-between align-items-center">
-          <h3>Customer Profile</h3>
+          <h3>Customer Profile ({customerDetails.customer_id})</h3>
         </div>
+        </div>
+        <div className='col-md-1'>
+  <div
+    className='eyee'
+    style={{ cursor: "pointer" }}
+    onClick={async () => {
+      try {
+        const res = await axiosInstance.get(URL.CUSTOMER_EYE_VIEW, {
+          params: { customer_id: customerDetails.customer_id }
+        });
+        setEyeData(res.data);
+        setShowEyeModal(true);
+      } catch (err) {
+        toast.error("Failed to load extra customer data");
+      }
+    }}
+  >
+    <BsFillEyeFill />
+  </div>
+</div>
 
         {/* Personal Details */}
         <div className="card mt-3">
@@ -568,7 +633,7 @@ const CustomerView = () => {
             return (
               <div key={type} className="card mt-3">
                 <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                  <span>{type} Address</span>
+                  <span>{type} Address Cibil</span>
                   {!isEditing(type) ? (
                     canEdit && (
                       <button
@@ -620,6 +685,61 @@ const CustomerView = () => {
             );
           })}
         </>
+
+
+        {/* Digilocker Address Section */}
+        <div className="card mt-3">
+          <div className="card-header bg-dark text-white">Digilocker Address</div>
+          <div className="card-body row">
+            {digilockerAddress ? (
+              <>
+                <div className="col-md-6 mb-2">
+                  <label>Address</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.address || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-6 mb-2">
+                  <label>Landmark</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.landmark || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>District</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.district || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>State</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.state || "-NA-"}
+                    disabled
+                  />
+                </div>
+                <div className="col-md-4 mb-2">
+                  <label>Pincode</label>
+                  <input
+                    className="form-control"
+                    value={digilockerAddress.pincode || "-NA-"}
+                    disabled
+                  />
+                </div>
+              </>
+            ) : (
+              <p className="text-muted">No Digilocker address found</p>
+            )}
+          </div>
+        </div>
+
 
         {/* Professional Details */}
         <div className="card mt-3">
@@ -965,8 +1085,6 @@ const CustomerView = () => {
         </div>
 
 
-
-
         {/* Bank Details  */}
         <div className="card mt-3">
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -1199,16 +1317,6 @@ const CustomerView = () => {
         <div className="card mt-3">
           <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <span>Salary Slips</span>
-            {/* ✅ Upload only salary slips (docTypeId = 22) */}
-            <label className="btn btn-sm btn-success mb-0">
-              Upload Salary Slips
-              <input
-                type="file"
-                hidden
-                multiple
-                onChange={(e) => handleFileSelect(e, 22)} // <-- ensures API only receives docTypeId 22
-              />
-            </label>
           </div>
           <div className="card-body">
             {documents?.salary_slip && documents.salary_slip.length > 0 ? (
@@ -1224,12 +1332,22 @@ const CustomerView = () => {
                         : `Salary Slip ${index + 1}`}
                     </span>
                     <div>
+                      {/* ✅ New Salary View Button */}
                       {privilegeList.customerDocumentsView && (
                         <button
-                          className="btn btn-sm btn-outline-primary"
-                          onClick={() => handleViewDocument(doc.document_url)}
+                          className="btn btn-sm btn-outline-success"
+                          onClick={() => {
+                            const ext = doc.document_url.split('.').pop().toLowerCase();
+                            let type = "application/pdf";
+                            if (["jpg", "jpeg", "png", "gif", "bmp"].includes(ext)) {
+                              type = "image/png";
+                            }
+                            setSalaryDocUrl(doc.document_url);
+                            setSalaryFileType(type);
+                            setShowSalaryModal(true);
+                          }}
                         >
-                          View
+                          Salary View
                         </button>
                       )}
                     </div>
@@ -1243,6 +1361,172 @@ const CustomerView = () => {
             )}
           </div>
         </div>
+
+        {/* eyeee */}
+
+      {showEyeModal && (
+  <div
+    className="modal fade show"
+    style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+    onClick={() => setShowEyeModal(false)}
+  >
+    <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">Aadhaar Preview</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowEyeModal(false)}
+          />
+        </div>
+        <div className="modal-body d-flex justify-content-center">
+          {eyeData ? (
+            <div
+              style={{
+                width: "700px",
+                height: "300px",
+                position: "relative",
+                backgroundImage: `url(${require("../assets/images/goverment1.jpg")})`,
+                backgroundSize: "100% 100%",
+                backgroundRepeat: "no-repeat",
+                border: "1px solid #000"
+              }}
+            >
+              {/* === PHOTO (Base64) === */}
+              {eyeData.photo && (
+                <img
+                  src={`data:image/jpeg;base64,${eyeData.photo}`}
+                  alt="User"
+                  style={{
+                    position: "absolute",
+                    top: "95px",
+                    left: "35px",
+                    width: "95px",
+                    height: "110px",
+                    border: "1px solid #000",
+                    objectFit: "cover"
+                  }}
+                />
+              )}
+
+              {/* === NAME === */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: "95px",
+                  left: "150px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.name}
+              </div>
+
+              {/* === DOB === */}
+              <div style={{ position: "absolute", top: "120px", left: "150px" }}>
+                <b>DOB:</b> {eyeData.dob}
+              </div>
+
+              {/* === GENDER === */}
+              <div style={{ position: "absolute", top: "145px", left: "150px" }}>
+                {eyeData.gender}
+              </div>
+
+              {/* === AADHAAR NUMBER LEFT === */}
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "55px",
+                  left: "60px",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.uid}
+              </div>
+
+              {/* === AADHAAR NUMBER RIGHT === */}
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "55px",
+                  right: "60px",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}
+              >
+                {eyeData.uid}
+              </div>
+
+              {/* === ADDRESS BLOCK === */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: "95px",
+                  left: "420px",
+                  width: "40%",
+                  lineHeight: "1.4",
+                  fontSize: "14px"
+                }}
+              >
+                <b>Address:</b>
+                <br />
+                {eyeData.address || "-NA-"}
+              </div>
+
+              {/* === FATHER NAME === */}
+              <div style={{ position: "absolute", top: "170px", left: "420px" }}>
+                S/O: {eyeData.father_name || "-NA-"}
+              </div>
+            </div>
+          ) : (
+            <p>No Aadhaar data available</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
+
+        {showSalaryModal && (
+          <div
+            className="modal fade show"
+            style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}
+            onClick={() => setShowSalaryModal(false)}
+          >
+            <div
+              className="modal-dialog modal-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Salary Slip Viewer</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowSalaryModal(false)}
+                  />
+                </div>
+                <div className="modal-body" style={{ height: "80vh" }}>
+                  {salaryDocUrl ? (
+                    <object
+                      data={salaryDocUrl}
+                      type={salaryFileType}
+                      width="100%"
+                      height="100%"
+                    />
+                  ) : (
+                    <p>No Salary Slip available</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
 
 
 
@@ -1280,27 +1564,7 @@ const CustomerView = () => {
             Third Party Report
           </div>
           <div className="card-body">
-            {/* CIBIL Report row */}
-            {/* <div className="d-flex justify-content-between align-items-center border p-2 rounded mb-2">
-              <span>CIBIL Report</span>
-              <button
-                className="btn btn-sm btn-primary"
-                onClick={async () => {
-                  try {
-                    const res = await axiosInstance.get(URL.CIBIL_VIEW, {
-                      params: { customer_id },
-                    });
-                    setSelectedDocUrl("data:text/html," + encodeURIComponent(res.data));
-                    setShowModal(true);
-                  } catch (err) {
-                    console.error(err);
-                    toast.error("CIBIL report not present");
-                  }
-                }}
-              >
-                View
-              </button>
-            </div> */}
+
 
 
             {/* CIBIL Report row */}
@@ -1543,6 +1807,7 @@ const CustomerView = () => {
           </div>
 
         )}
+      </div>
       </div>
     </div>
   );

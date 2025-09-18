@@ -56,12 +56,19 @@ export const URL = {
       LOAN_AGREEMENT: `${baseUrl}/agreement/generate`,
       KFS_AGREEMENT: `${baseUrl}/kfs-agreement/generate`,
 
-
+      DISBURSAL_REPORTING: `${baseUrl}/reporting/disbursement_summary`,
 
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
+      RULE_ENGINE: `${baseUrl}/rule/engine`,
 
-      REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`
+      
+      REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
+      DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
+     CUSTOMER_EYE_VIEW: `${baseUrl}/jsonReport/aadhaar_from_digilocker`,
+
+
+
 
 
 
