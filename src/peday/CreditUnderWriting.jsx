@@ -23,6 +23,12 @@ const CreditUnderwriting = () => {
     navigate(`/RuleEngine?customerId=${customerId}&loanId=${loanId}`);
   };
 
+  const handleBreClick = () => {
+  navigate("/BreRulesList"); // 👈 This opens the new page
+};
+
+  
+
   return (
     <div className="container mt-4">
       <h4 className="mb-3">Credit Underwriting</h4>
@@ -71,7 +77,21 @@ const CreditUnderwriting = () => {
           </div>
         </div>
 
-        {/* You can add more boxes here just like Bureau Reports, etc. */}
+        {/* BRE Rules Box */}
+        <div className="col-md-3">
+          <div className="card shadow-sm">
+            <div className="card-body text-center">
+              <h6 className="text-uppercase text-muted mb-2">BRE Rules</h6>
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm"
+                onClick={handleBreClick}
+              >
+                View
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

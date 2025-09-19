@@ -61,6 +61,10 @@ export const URL = {
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
       RULE_ENGINE: `${baseUrl}/rule/engine`,
+      BRE_RULES: `${baseUrl}/bre/getAll`,
+      UPDATE_POLICY: `${baseUrl}/bre/update`,
+
+
 
       
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
