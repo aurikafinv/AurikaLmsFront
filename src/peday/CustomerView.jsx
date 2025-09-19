@@ -529,6 +529,8 @@ const [eyeData, setEyeData] = useState(null);
               ['phone_number', 'Mobile'],
               ['spouse_name', 'Spouse Name'],
               ['dob', 'DOB'],
+              ['pan_number', 'PAN Number'],          
+              ['aadhaar_number', 'Aadhaar Number'],  
             ].map(([key, label]) => (
               <div className="col-md-6 mb-2" key={key}>
                 <label>{label}</label>
