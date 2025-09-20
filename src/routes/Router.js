@@ -220,6 +220,8 @@ import Privilege from "../peday/Privilege.jsx";
 import AddProduct from "../peday/AddProduct.jsx";
 import Blocked from "../peday/default/Blocked.jsx";
 import RuleEngine from "../peday/RuleEngine.jsx";
+import BreRulesList from "../peday/BreRulesList.jsx";
+
 
 
 // Lazy load layout
@@ -262,6 +264,8 @@ const ThemeRoutes = [
       { path: "/EmployeeView", element: <ProtectedRoute element={<EmployeeView />} privilegeKey="employeeEdit" /> },
       { path: "/EmployeeForm", element: <ProtectedRoute element={<EmployeeForm />} privilegeKey="addEmployeeTabView" /> },
       { path: "/RuleEngine", element: <ProtectedRoute element={<RuleEngine />} privilegeKey="creditTabView" /> },
+      { path: "/BreRulesList", element: <ProtectedRoute element={<BreRulesList />} privilegeKey="creditTabView" /> },
+
 
       // Admin Only
       { path: "/Privilege", element: <ProtectedRoute element={<Privilege />} privilegeKey="privilegeTabView" /> },

@@ -60,13 +60,20 @@ export const URL = {
 
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
-      
+
       RULE_ENGINE: `${baseUrl}/rule/engine`,
       RERUN_RULE_ENGINE: `${baseUrl}/rule/engine`,
       BRE_ACTION_UPDATE: `${baseUrl}/bre_action/update_status`,
+      BRE_RULES: `${baseUrl}/bre/getAll`,
+      UPDATE_POLICY: `${baseUrl}/bre/update`,
 
+
+
+      
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
       DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
+     CUSTOMER_EYE_VIEW: `${baseUrl}/jsonReport/aadhaar_from_digilocker`,
+
 
 
 
