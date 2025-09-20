@@ -21,19 +21,21 @@ const RuleEngine = () => {
   const [rules, setRules] = useState([]);
   const [reRunning, setReRunning] = useState(false);
 
-  // ✅ Map actionId <-> status
-  const actionIdMap = {
-    1: "pass",
-    2: "hold",
-    3: "reject",
-  };
-  const statusToActionId = {
-    pass: 1,
-    hold: 2,
-    reject: 3,
-  };
 
-  // Parse customerId & loanId from URL
+const actionIdMap = {
+  0: "reject",
+  1: "pass",
+  2: "hold",
+  5: "break",
+};
+
+const statusToActionId = {
+  reject: 0,
+  pass: 1,
+  hold: 2,
+  break: 5,
+};
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const cid = params.get("customerId");
@@ -42,14 +44,14 @@ const RuleEngine = () => {
     if (lid) setLoanId(lid);
   }, [location.search]);
 
-  // Auto-fetch when IDs are available
+
   useEffect(() => {
     if (customerId && loanId) {
       fetchRuleData();
     }
   }, [customerId, loanId]);
 
-  // Fetch Rule Data
+
   const fetchRuleData = async () => {
     try {
       setLoading(true);
@@ -62,7 +64,7 @@ const RuleEngine = () => {
       const normalizedData = Array.isArray(data)
         ? data.map((rule) => ({
             ...rule,
-            actionStatus: actionIdMap[rule.actionId] || "reject", // default reject if unknown
+            actionStatus: actionIdMap[rule.actionId] || "reject", 
           }))
         : [];
 
@@ -75,15 +77,37 @@ const RuleEngine = () => {
     }
   };
 
-  // Handle dropdown change
-  const handleStatusChange = (index, newStatus) => {
-    const updatedRules = [...rules];
-    updatedRules[index].actionStatus = newStatus;
-    updatedRules[index].actionId = statusToActionId[newStatus]; // keep actionId synced
-    setRules(updatedRules);
-  };
 
-  // Re-run Rules
+const handleStatusChange = async (index, newStatus) => {
+  const updatedRules = [...rules];
+  const rule = updatedRules[index];
+
+
+  if (rule.policyName === "Approval") {
+    toast.warn("You cannot update status for Approval policy");
+    return;
+  }
+
+  rule.actionStatus = newStatus;
+  rule.actionId = statusToActionId[newStatus];
+  setRules(updatedRules);
+
+  try {
+    const userId = localStorage.getItem("userId");
+    await axiosInstance.post(URL.BRE_ACTION_UPDATE, {
+      id: rule.id,
+      actionStatus: newStatus,
+      user_id: userId,
+    });
+    toast.success("Status updated successfully");
+  } catch (err) {
+    toast.error("Failed to update status");
+    console.error("Update error:", err);
+  }
+};
+
+
+
   const handleReRun = async () => {
     setReRunning(true);
     setLoading(true);
@@ -123,7 +147,6 @@ const RuleEngine = () => {
             Rule Engine
           </CardTitle>
 
-          {/* Rules Table */}
           {loading ? (
             <p className="text-success font-weight-bold">Loading...</p>
           ) : rules.length === 0 ? (
@@ -145,15 +168,16 @@ const RuleEngine = () => {
                 </thead>
                 <tbody>
                   {rules.map((rule, index) => {
-                    let bgColor = "#ffffff";
+                   let bgColor = "#ffffff";
                     if (rule.actionStatus === "reject") {
-                      bgColor = "#f8d7da";
+                      bgColor = "#f8d7da"; 
                     } else if (rule.actionStatus === "hold") {
-                      bgColor = "#fff3cd";
+                      bgColor = "#fff3cd"; 
                     } else if (rule.actionStatus === "pass") {
-                      bgColor = "#d4edda";
+                      bgColor = "#d4edda"; 
+                    } else if (rule.actionStatus === "break") {
+                      bgColor = "#d1ecf1"; 
                     }
-
                     return (
                       <tr key={index} style={{ backgroundColor: bgColor }}>
                         <td>{index + 1}</td>
@@ -162,19 +186,33 @@ const RuleEngine = () => {
                         <td>{rule.ruleName}</td>
                         <td>{rule.ruleCode}</td>
                         <td>{rule.comment}</td>
-                        <td>
-                          <select
-                            className="form-select"
-                            value={rule.actionStatus}
-                            onChange={(e) =>
-                              handleStatusChange(index, e.target.value)
-                            }
-                          >
-                            <option value="pass">Pass</option>
-                            <option value="hold">Hold</option>
-                            <option value="reject">Reject</option>
-                          </select>
-                        </td>
+                     <td style={{ minWidth: "150px" }}>
+                    {rule.policyName === "Approval" || rule.actionStatus === "break" ? (
+                      <div
+                        className="d-flex justify-content-center align-items-center fw-bold text-primary"
+                        style={{
+                          minHeight: "45px", 
+                          border: "1px solid #ced4da",
+                          borderRadius: "0.25rem",
+                          backgroundColor: "#f8f9fa"
+                        }}
+                      >
+                        {rule.actionStatus.charAt(0).toUpperCase() + rule.actionStatus.slice(1)}
+                      </div>
+                    ) : (
+                      <select
+                        className="form-select"
+                        style={{ width: "100%" }}
+                        value={rule.actionStatus}
+                        onChange={(e) => handleStatusChange(index, e.target.value)}
+                      >
+                        <option value="reject">Reject</option>
+                        <option value="pass">Pass</option>
+                        <option value="hold">Hold</option>
+                      </select>
+                    )}
+                      </td>
+
                         <td>{rule.updatedBy}</td>
                       </tr>
                     );
@@ -184,7 +222,6 @@ const RuleEngine = () => {
             </div>
           )}
 
-          {/* Re-run Button */}
           {rules.length > 0 && (
             <div className="text-end mt-3">
               <Button color="success" onClick={handleReRun} disabled={reRunning}>
