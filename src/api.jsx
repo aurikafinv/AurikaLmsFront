@@ -60,7 +60,10 @@ export const URL = {
 
       SUCCESS_FUND: `${baseUrl}/disbursal/completed`,
       APPROVE_REQUEST: `${baseUrl}/disbursal/approve`,
+      
       RULE_ENGINE: `${baseUrl}/rule/engine`,
+      RERUN_RULE_ENGINE: `${baseUrl}/rule/engine`,
+      BRE_ACTION_UPDATE: `${baseUrl}/bre_action/update_status`,
 
       REPORTING_PAYMENT_SUMMARY: `${baseUrl}/reporting/payment-summary`,
       DIGILOCKER_ADDRESS: `${baseUrl}/jsonReport/getDigilockerAddress`,
