@@ -63,6 +63,8 @@ export const URL = {
       RULE_ENGINE: `${baseUrl}/rule/engine`,
       BRE_RULES: `${baseUrl}/bre/getAll`,
       UPDATE_POLICY: `${baseUrl}/bre/update`,
+      REJECT_SUMMERY: `${baseUrl}/bre_action/list_bre_action`,
+
 
 
 

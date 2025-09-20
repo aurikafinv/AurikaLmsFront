@@ -80,6 +80,7 @@ const RejectLoanList = () => {
               <th>Applied Date</th>
               <th>Status</th>
               <th>Action</th>
+              <th>Reject Summary</th>
             </tr>
           </thead>
           <tbody>
@@ -103,11 +104,19 @@ const RejectLoanList = () => {
                       View
                     </button>
                   </td>
+                  <td>
+                    <button
+                      className="btn btn-sm btn-warning"
+                      onClick={() => navigate(`/RejectSummary?customer_id=${loan.customerId}&loan_id=${loan.id}`)}
+                    >
+                      Summary
+                    </button>
+                  </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="8" className="text-center text-muted">
+                <td colSpan="9" className="text-center text-muted">
                   No rejected loans found.
                 </td>
               </tr>
