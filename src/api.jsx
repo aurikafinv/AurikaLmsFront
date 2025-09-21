@@ -66,6 +66,8 @@ export const URL = {
       BRE_ACTION_UPDATE: `${baseUrl}/bre_action/update_status`,
       BRE_RULES: `${baseUrl}/bre/getAll`,
       UPDATE_POLICY: `${baseUrl}/bre/update`,
+      REJECT_SUMMERY: `${baseUrl}/bre_action/list_bre_action`,
+
 
 
 
