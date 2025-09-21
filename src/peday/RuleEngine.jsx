@@ -8,8 +8,8 @@ import {
 } from "reactstrap";
 import axiosInstance from "../request";
 import { URL } from "../api";
-import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom"; 
+import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const RuleEngine = () => {
@@ -70,8 +70,11 @@ const statusToActionId = {
 
       setRules(normalizedData);
     } catch (err) {
-      toast.error("Failed to fetch rule engine data");
-      console.error("Error fetching rules:", err);
+  const errorMessage =
+    (err.response && err.response.data && err.response.data.error) ||
+    "Failed to fetch rule engine data";
+  toast.error(errorMessage);
+  console.error("Error fetching rules:", err);
     } finally {
       setLoading(false);
     }
@@ -130,9 +133,13 @@ const handleStatusChange = async (index, newStatus) => {
           : [];
         setRules(normalizedData);
       }
-    } catch (err) {
-      toast.error("Error during rule re-evaluation");
-      console.error("Re-run error:", err);
+    } 
+    catch (err) {
+  const errorMessage =
+    (err.response && err.response.data && err.response.data.error) ||
+    "Failed to fetch rule engine data";
+  toast.error(errorMessage);
+  console.error("Error fetching rules:", err);
     } finally {
       setReRunning(false);
       setLoading(false);
@@ -229,6 +236,8 @@ const handleStatusChange = async (index, newStatus) => {
               </Button>
             </div>
           )}
+
+          <ToastContainer />
         </CardBody>
       </Card>
     </Col>
