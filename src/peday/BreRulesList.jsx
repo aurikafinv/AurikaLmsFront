@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axiosInstance from "../request";
 import { URL } from "../api";
-import { toast } from "react-toastify";
 
 const BreRulesList = () => {
+  const navigate = useNavigate();
   const [breRules, setBreRules] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingRuleId, setEditingRuleId] = useState(null);
@@ -20,41 +21,31 @@ const BreRulesList = () => {
       setBreRules(response.data || []);
     } catch (err) {
       console.error("Error fetching BRE rules:", err);
-      toast.error("Failed to fetch BRE rules");
     } finally {
       setLoading(false);
     }
   };
 
   const toggleActive = async (rule) => {
+    const updatedActive = rule.isActive === 1 ? 0 : 1;
     try {
-      const updatedActive = rule.isActive === 1 ? 0 : 1;
-
       await axiosInstance.post(`${URL.UPDATE_POLICY}?id=${rule.id}`, {
         isActive: updatedActive,
       });
 
+      // Optimistic UI update
       setBreRules((prevRules) =>
         prevRules.map((r) =>
           r.id === rule.id ? { ...r, isActive: updatedActive } : r
         )
       );
-
-      toast.success(
-        `Rule "${rule.policyName}" is now ${
-          updatedActive === 1 ? "Active ✅" : "Inactive ❌"
-        }`
-      );
     } catch (err) {
       console.error("Error updating active status:", err);
-      toast.error("Failed to update rule status");
     }
   };
 
   const handleCriteriaClick = (rule) => {
-    // 🔒 Prevent editing if criteria is null or empty
     if (!rule.criteria) return;
-
     setEditingRuleId(rule.id);
     setEditedCriteria(rule.criteria || "");
   };
@@ -65,23 +56,30 @@ const BreRulesList = () => {
         criteria: editedCriteria,
       });
 
+      // Optimistic UI update
       setBreRules((prevRules) =>
         prevRules.map((r) =>
           r.id === rule.id ? { ...r, criteria: editedCriteria } : r
         )
       );
 
-      toast.success("Criteria updated successfully ✅");
       setEditingRuleId(null);
       setEditedCriteria("");
     } catch (err) {
       console.error("Error updating criteria:", err);
-      toast.error("Failed to update criteria");
     }
   };
 
   return (
     <div className="container mt-4">
+      {/* ✅ Top-left back button */}
+      <button
+        className="btn btn-secondary mb-3"
+        onClick={() => navigate(-1)}
+      >
+        ← Back
+      </button>
+
       <h4 className="mb-3">BRE Rules</h4>
 
       {loading ? (
