@@ -77,6 +77,10 @@ export const URL = {
      CUSTOMER_EYE_VIEW: `${baseUrl}/jsonReport/aadhaar_from_digilocker`,
      SoftApprovalList: `${baseUrl}/soft-approval`,
 
+     STATUS_BRE_BUTTON: `${baseUrl}/rule/status`,
+     TOGGLE_BRE_BUTTON: `${baseUrl}/rule/toggle`,
+     RUN_NOW_BRE_ALL: `${baseUrl}/rule/run-now`
+
 
 
 

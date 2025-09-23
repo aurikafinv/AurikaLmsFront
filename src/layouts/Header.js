@@ -97,6 +97,9 @@ const Header = () => {
             {privilegeList.blockTabView && (
             <DropdownItem onClick={() => navigate("/Blocked")}><i className="bi bi-geo-alt-fill me-2"></i> Blocked Areas </DropdownItem>
             )}
+            {privilegeList.breButtonView && (
+            <DropdownItem onClick={() => navigate("/BreButton")}><i className="bi bi-cpu-fill me-2"></i> Rule Engine </DropdownItem>
+            )}
 
              <DropdownItem divider />
              
