@@ -222,7 +222,8 @@ import Blocked from "../peday/default/Blocked.jsx";
 import RuleEngine from "../peday/RuleEngine.jsx";
 import BreRulesList from "../peday/BreRulesList.jsx";
 import RejectSummary from "../peday/RejectSummary.jsx"; 
-import SoftApprovalList from "../peday/SoftApprovalList.jsx";  
+import SoftApprovalList from "../peday/SoftApprovalList.jsx"; 
+import BreButton from "../layouts/loader/BreButton.jsx"; 
 
 
 
@@ -278,6 +279,8 @@ const ThemeRoutes = [
       // Admin Only
       { path: "/Privilege", element: <ProtectedRoute element={<Privilege />} privilegeKey="privilegeTabView" /> },
       { path: "/AddProduct", element: <ProtectedRoute element={<AddProduct />} privilegeKey="addProductView" /> },
+      { path: "/BreButton", element: <ProtectedRoute element={<BreButton />} privilegeKey="breButtonView" /> },
+
     ],
   },
 ];
