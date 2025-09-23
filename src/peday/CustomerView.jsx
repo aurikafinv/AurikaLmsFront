@@ -1178,20 +1178,33 @@ const CustomerView = () => {
                 <span>Status Management</span>
                 {!isEditing("Status") ? (
                   privilegeList.statusEdit && (
+                    // <button
+                    //   className="btn btn-sm btn-warning"
+                    //   disabled={isEditDisabled}   // 🔹 disable logic here
+                    //   onClick={() => {
+                    //     if (isEditDisabled) return;
+                    //     setEditableData({
+                    //       customer_status: data.customerDetails?.customer_status || "",
+                    //       comment: "",
+                    //     });
+                    //     setEditSection("Status");
+                    //   }}
+                    // >
+                    //   Edit
+                    // </button>
                     <button
-                      className="btn btn-sm btn-warning"
-                      disabled={isEditDisabled}   // 🔹 disable logic here
-                      onClick={() => {
-                        if (isEditDisabled) return;
-                        setEditableData({
-                          customer_status: data.customerDetails?.customer_status || "",
-                          comment: "",
-                        });
-                        setEditSection("Status");
-                      }}
-                    >
-                      Edit
-                    </button>
+                    className="btn btn-sm btn-warning"
+                    onClick={() => {
+                      setEditableData({
+                        customer_status: data.customerDetails?.customer_status || "",
+                        comment: "",
+                      });
+                      setEditSection("Status");
+                    }}
+                  >
+                    Edit
+                  </button>
+
                   )
                 ) : (
                   <div>
