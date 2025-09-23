@@ -221,7 +221,9 @@ import AddProduct from "../peday/AddProduct.jsx";
 import Blocked from "../peday/default/Blocked.jsx";
 import RuleEngine from "../peday/RuleEngine.jsx";
 import BreRulesList from "../peday/BreRulesList.jsx";
-import RejectSummary from "../peday/RejectSummary.jsx";   
+import RejectSummary from "../peday/RejectSummary.jsx"; 
+import SoftApprovalList from "../peday/SoftApprovalList.jsx";  
+
 
 
 
@@ -267,7 +269,9 @@ const ThemeRoutes = [
       { path: "/EmployeeForm", element: <ProtectedRoute element={<EmployeeForm />} privilegeKey="addEmployeeTabView" /> },
       { path: "/RuleEngine", element: <ProtectedRoute element={<RuleEngine />} privilegeKey="creditTabView" /> },
       { path: "/BreRulesList", element: <ProtectedRoute element={<BreRulesList />} privilegeKey="creditTabView" /> },
-     { path: "/RejectSummary", element: <ProtectedRoute element={<RejectSummary />} privilegeKey="rejectTabView" /> },  // ✅ added here
+     { path: "/RejectSummary", element: <ProtectedRoute element={<RejectSummary />} privilegeKey="rejectTabView" /> }, 
+     { path: "/SoftApprovalList", element: <ProtectedRoute element={<SoftApprovalList />} privilegeKey="creditTabView" /> },
+
 
 
 
