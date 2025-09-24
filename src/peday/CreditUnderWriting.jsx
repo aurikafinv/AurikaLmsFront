@@ -5,22 +5,36 @@ const CreditUnderwriting = () => {
   const navigate = useNavigate();
   const [customerId, setCustomerId] = useState("");
   const [loanId, setLoanId] = useState("");
-  const [showInputs, setShowInputs] = useState(false);
+  const [showRuleInputs, setShowRuleInputs] = useState(false);
+  const [showSoftInputs, setShowSoftInputs] = useState(false);
 
-  const handleViewClick = () => {
-    // First click shows inputs
-    if (!showInputs) {
-      setShowInputs(true);
+  const handleRuleClick = () => {
+    if (!showRuleInputs) {
+      setShowRuleInputs(true);
       return;
     }
-
-    // When inputs are visible, validate and navigate
     if (!customerId || !loanId) {
       alert("Please enter both Customer ID and Loan ID");
       return;
     }
-
     navigate(`/RuleEngine?customerId=${customerId}&loanId=${loanId}`);
+  };
+
+  const handleSoftApprovalClick = () => {
+    if (!showSoftInputs) {
+      setShowSoftInputs(true);
+      return;
+    }
+    if (!customerId || !loanId) {
+      alert("Please enter both Customer ID and Loan ID");
+      return;
+    }
+    // Navigate to Soft Approval list page with query params
+    navigate(`/SoftApprovalList?customerId=${customerId}&loanId=${loanId}`);
+  };
+
+  const handleBreClick = () => {
+    navigate("/BreRulesList");
   };
 
   return (
@@ -33,12 +47,11 @@ const CreditUnderwriting = () => {
           <div className="card shadow-sm">
             <div className="card-body text-center">
               <h6 className="text-uppercase text-muted mb-2">Rule Engine</h6>
-
-              {!showInputs ? (
+              {!showRuleInputs ? (
                 <span
                   className="text-primary"
                   style={{ cursor: "pointer" }}
-                  onClick={handleViewClick}
+                  onClick={handleRuleClick}
                 >
                   View
                 </span>
@@ -47,21 +60,20 @@ const CreditUnderwriting = () => {
                   <input
                     type="text"
                     className="form-control mb-2"
-                    placeholder="Enter Customer ID"
+                    placeholder="Customer ID"
                     value={customerId}
                     onChange={(e) => setCustomerId(e.target.value)}
                   />
                   <input
                     type="text"
                     className="form-control mb-2"
-                    placeholder="Enter Loan ID"
+                    placeholder="Loan ID"
                     value={loanId}
                     onChange={(e) => setLoanId(e.target.value)}
                   />
                   <button
-                    type="button"
                     className="btn btn-outline-primary btn-sm"
-                    onClick={handleViewClick}
+                    onClick={handleRuleClick}
                   >
                     Go to Rule Engine
                   </button>
@@ -71,7 +83,68 @@ const CreditUnderwriting = () => {
           </div>
         </div>
 
-        {/* You can add more boxes here just like Bureau Reports, etc. */}
+        {/* BRE Rules Box */}
+        <div className="col-md-3">
+          <div className="card shadow-sm">
+            <div className="card-body text-center">
+              <h6 className="text-uppercase text-muted mb-2">BRE Rules</h6>
+              <button
+                className="btn btn-outline-primary btn-sm"
+                onClick={handleBreClick}
+              >
+                View
+              </button>
+            </div>
+          </div>
+        </div>
+
+       {/* Soft Approval Box */}
+<div className="col-md-3">
+  <div className="card shadow-sm">
+    <div className="card-body text-center">
+      <h6 className="text-uppercase text-muted mb-2">Soft Approval</h6>
+      {!showSoftInputs ? (
+        <span
+          className="text-primary"
+          style={{ cursor: "pointer" }}
+          onClick={handleSoftApprovalClick}
+        >
+          View
+        </span>
+      ) : (
+        <div>
+          <input
+            type="text"
+            className="form-control mb-2"
+            placeholder="Customer ID (optional)"
+            value={customerId}
+            onChange={(e) => setCustomerId(e.target.value)}
+          />
+          <input
+            type="text"
+            className="form-control mb-2"
+            placeholder="Loan ID (optional)"
+            value={loanId}
+            onChange={(e) => setLoanId(e.target.value)}
+          />
+          <button
+            className="btn btn-outline-primary btn-sm"
+            onClick={() => {
+              // Build query string dynamically
+              const query = [];
+              if (customerId) query.push(`customerId=${customerId}`);
+              if (loanId) query.push(`loanId=${loanId}`);
+              const queryString = query.length ? `?${query.join("&")}` : "";
+              navigate(`/SoftApprovalList${queryString}`);
+            }}
+          >
+            Go to Soft Approval
+          </button>
+        </div>
+      )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
