@@ -6,7 +6,7 @@ const app = express();
 app.use(bodyParser.json());
 
 app.post('/deploy', (req, res) => {
-  exec('/home/ubuntu/PeDayLMS/deploy.sh', (err, stdout, stderr) => {
+  exec('/home/ubuntu/AurikaLMS/deploy.sh', (err, stdout, stderr) => {
     if (err) {
       console.error(err);
       return res.status(500).send('Deployment failed');

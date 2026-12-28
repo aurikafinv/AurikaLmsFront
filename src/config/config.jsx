@@ -2,8 +2,6 @@
 // the host the panel is opened on, and any other host uses the local backend.
 const BACKENDS = {
   "13.126.110.172": "http://13.203.130.234:8095", // AWS server
-  // Live server addresses, not branding: change them only when the domain itself has moved.
-  "lms.peday.money": "https://api.peday.money",
 };
 
 const fromEnv = (process.env.REACT_APP_API_BASE_URL || "").trim().replace(/\/+$/, "");
