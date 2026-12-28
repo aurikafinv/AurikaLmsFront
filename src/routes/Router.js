@@ -6,7 +6,7 @@ import { isLoggedIn } from "../session";
 import Dashboard from "../Dashboard";
 import Login from "../Login.jsx";
 import { CollectionList, CustomerList, DisbursementList, EmiScheduleList, LoanList, OverdueList } from "../aurika/Lists.jsx";
-import { CustomerView, LoanView } from "../aurika/Details.jsx";
+import { CustomerView, LoanView } from "../aurika/Customer.jsx";
 import DisbursementUpload from "../aurika/DisbursementUpload.jsx";
 import RecordPayment from "../aurika/RecordPayment.jsx";
 import PaymentUpload from "../aurika/PaymentUpload.jsx";

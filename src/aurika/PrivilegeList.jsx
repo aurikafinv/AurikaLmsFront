@@ -15,6 +15,7 @@ const getPrivilegeList = () => {
   return {
     customerTabView: sees("AUIU0K08"),
     customerDetailsView: sees("4XOZPPXG"),
+    customerEdit: changes("4XOZPPXG"),
     loanTabView: sees("TV1M7XWP"),
     loanDetailsView: sees("66NEFO0J"),
     disbursementTabView: sees("3VJZ3DKS"),

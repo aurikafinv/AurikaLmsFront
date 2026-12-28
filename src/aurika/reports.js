@@ -16,7 +16,7 @@ const AADHAAR = status([[1, "Verified"], [0, "Not verified"]]);
 export const PAID_OUT = status([[2, "Disbursed"], [3, "Closed"]], "Loan status");
 
 const BUCKET = { name: "dpdBucket", label: "Days late", options: ["0-7", "8-30", "31-60", "61-90", "91-180", "181-360", "361+"].map((b) => [b, b]) };
-const FEE = { name: "feeType", label: "Charge", options: [[9, "Overdue charge"], [10, "Penal charge"]] };
+const FEE = { name: "feeType", label: "Charge", options: [[9, "Overdue charge"], [10, "Penal charge"], [8, "Bounce charge"]] };
 
 /** What the Reports page shows. A report with file: true is a file for others and has its own page. */
 export const GROUPS = [
@@ -33,7 +33,7 @@ export const GROUPS = [
     { key: "lsp", title: "LSP Outstanding", about: "Outstanding, overdue and NPA of each LSP.", path: "/lspOutstandingReport", filters: ["fintechId"], choices: [PAID_OUT] },
     { key: "overdue", title: "Overdue Report", about: "Loans with late EMIs and their charges.", path: "/overdueReport/emi", filters: ALL, choices: [status(LATE)] },
     { key: "dpd", title: "DPD Buckets", about: "Running loans by days late.", path: "/report/dpd-bucket", filters: IDS, choices: [BUCKET, status([[0, "Standard (not late)"], ...LATE])] },
-    { key: "fee", title: "Fee Report", about: "Overdue and penal charges made.", path: "/reporting/fee", filters: ALL, choices: [CHARGE], note: TODAY },
+    { key: "fee", title: "Fee Report", about: "Overdue, penal and bounce charges made.", path: "/reporting/fee", filters: ALL, choices: [CHARGE], note: TODAY },
     { key: "feebreakup", title: "Fee Breakup with GST", about: "The GST inside each charge.", path: "/reporting/fee_breakup", filters: ALL, choices: [FEE, CHARGE] },
   ] },
   { title: "KYC", icon: "bi-person-vcard", color: "#5b4b8a", reports: [

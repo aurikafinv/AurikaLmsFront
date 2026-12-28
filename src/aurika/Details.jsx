@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import axiosInstance from "../request";
 import { URL } from "../api";
 import { download } from "../download";
@@ -11,7 +11,7 @@ import { REPORT } from "./reports";
 import { inr, label, rowsOf, show } from "./format";
 
 /** The first row a report has for this loan or customer. */
-const useOne = (url, name, id) => {
+export const useOne = (url, name, id) => {
   const [state, setState] = useState({});
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -58,16 +58,13 @@ const Tabs = ({ tabs, fixed, hide, version = 0 }) => {
 const LOAN_FACTS = ["application_id", "fintech_name", "loan_amount", "disbursed_amount", "disbursed_date", "utr_number", "roi", "repayment_type",
   "number_of_emi", "emi_amount", "tenure", "processing_fees", "combined_gst", "total_outstanding_principal", "total_outstanding_interest",
   "total_outstanding_charges", "dpd", "close_date"];
-const CUSTOMER_FACTS = ["customer_id", "application_id", "fintech_name", "dob", "gender", "pan_number", "mobile_number", "email", "company_name",
-  "employment_type", "annual_income", "current_address", "current_city", "current_state", "permanent_address", "office_address"];
 
-const ON_CUSTOMER = ["customer_id", "borrower_name", "mobile_number", "pan_number", "dob", "gender", "email"];
+export const ON_CUSTOMER = ["customer_id", "borrower_name", "mobile_number", "pan_number", "dob", "gender", "email"];
 const ON_LOAN = [...ON_CUSTOMER, "id", "loan_id", "application_id", "fintech_name", "loan_amount", "disbursal_date", "emi_status", "pin_code", "state_name", "loan_status", "close_date"];
 const LOAN_TABS = ["fip", "fee"];
-const CUSTOMER_TABS = ["loans", "aadhaar"];
 
-export const LoanView = () => {
-  const id = useSearchParams()[0].get("loanId");
+/** One loan with its payments, EMIs and charges. */
+export const LoanDetail = ({ id }) => {
   const { row, error, reload } = useOne(URL.LOANS, "loanId", id);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
@@ -104,7 +101,7 @@ export const LoanView = () => {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 className="page-title mb-0">Loan {id} · {row.borrower_name || "-"} <span className="badge bg-secondary ms-1">{row.status}</span></h1>
+        <h2 className="page-title mb-0">Loan {id} · {row.borrower_name || "-"} <span className="badge bg-secondary ms-1">{row.status}</span></h2>
         <div className="d-flex flex-wrap gap-2">
           {can.paymentEntry && row.status === "Disbursed" && <Link className="btn btn-sm btn-primary" to={`/RecordPayment?loanId=${id}`}>Record payment</Link>}
           {row.disbursed_date && <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy} onClick={pdf(URL.STATEMENT_PDF, "Statement", id)}>Statement</button>}
@@ -113,6 +110,7 @@ export const LoanView = () => {
             <>
               <button type="button" className="btn btn-sm btn-light" disabled={busy} onClick={charge(URL.OVERDUE_CHARGE, "Overdue charge")}>Overdue charge</button>
               <button type="button" className="btn btn-sm btn-light" disabled={busy} onClick={charge(URL.PENAL_CHARGE, "Penal charge")}>Penal charge</button>
+              <button type="button" className="btn btn-sm btn-light" disabled={busy} onClick={charge(URL.BOUNCE_CHARGE, "Bounce charge")}>Bounce charge</button>
             </>
           )}
           {row.application_id && (
@@ -127,20 +125,6 @@ export const LoanView = () => {
       <div className="card mb-3"><div className="card-body"><Facts row={row} columns={LOAN_FACTS} /></div></div>
       <LoanPayments loanId={id} running={row.status === "Disbursed"} version={version} onChange={() => { reload(); setVersion((v) => v + 1); }} />
       <Tabs key={id} tabs={LOAN_TABS} fixed={{ loanId: id }} hide={ON_LOAN} version={version} />
-    </>
-  );
-};
-
-export const CustomerView = () => {
-  const id = useSearchParams()[0].get("customerId");
-  const { row, error } = useOne(URL.CUSTOMERS, "customerId", id);
-  if (error) return <div className="alert alert-danger">{error}</div>;
-  if (!row) return <div className="text-muted">Loading…</div>;
-  return (
-    <>
-      <h1 className="page-title mb-3">{row.borrower_name || `Customer ${id}`}</h1>
-      <div className="card mb-3"><div className="card-body"><Facts row={row} columns={CUSTOMER_FACTS} /></div></div>
-      <Tabs key={id} tabs={CUSTOMER_TABS} fixed={{ customerId: id }} hide={ON_CUSTOMER} />
     </>
   );
 };
