@@ -7,54 +7,38 @@ const storedPrivileges = () => {
   }
 };
 
+/** The codes are those of the privilege table (aurika_schema.sql): 1 may see, 2 may change. */
 const getPrivilegeList = () => {
   const privilege = storedPrivileges();
+  const sees = (code) => !!privilege[code];
+  const changes = (code) => privilege[code] === 2;
   return {
-    Login: !!privilege["32TMN5JG"],
-    customerDetailsView: !!privilege["4XOZPPXG"],
-    loanDetailsView: !!privilege["66NEFO0J"],
-    disbursementDetailsView: !!privilege["5TC4NKON"],
-    customerDocumentsView: !!privilege["B9O0PMVE"],
-    addProductView: !!privilege["0AO9S7HI"],
-
-
-    productTabView: !!privilege["H5V9VN0T"],
-    creditTabView: !!privilege["THA21NFK"],
-    employeeTabView: !!privilege["ZND65G0H"],
-    todayEmiTabView: !!privilege["JS55B2XW"],
-    overDewTabView: !!privilege["N0UEATFY"],
-    customerTabView: !!privilege["AUIU0K08"],
-    loanTabView: !!privilege["TV1M7XWP"],
-    rejectTabView: !!privilege["PAJPALAG"],
-    collectionTabView: !!privilege["E2VPNFMX"],
-    disbursementTabView: !!privilege["3VJZ3DKS"],
-    privilegeTabView: !!privilege["MJ7L3MGJ"],
-    addEmployeeTabView: !!privilege["5VDYYIFJ"],
-    paymentTabView: !!privilege["FFHF26Q8"],
-    reportingTabView: !!privilege["Q8VWM6XT"],
-    payoutRequestTabView: !!privilege["JLQSXWYQ"],
-
-    blockTabView: !!privilege["Q8W7616P"],
-    breButtonView: !!privilege["R56ANDEQ"],
-
-
-    
-    productEdit: privilege["WDU2QSMM"] === 2,
-    employeeEdit: privilege["2KQGMEZO"] === 2,
-    personalDetailsEdit: privilege["TT6L1YQR"] === 2,
-    currentAddressEdit: privilege["L5CK7CNF"] === 2,
-    permanenetAddressEdit: privilege["JREC9IAE"] === 2,
-    referenceDetailsEdit: privilege["IENCF259"] === 2,
-    professionalDetailsEdit: privilege["O91UNDIA"] === 2,
-    bankDetailsEdit: privilege["WJ1TNNKX"] === 2,
-    statusEdit: privilege["9V12O7ZU"] === 2,
-
-    overdewActionColumn: !!privilege["NHTCRM0O"],
-
-
-
+    customerTabView: sees("AUIU0K08"),
+    customerDetailsView: sees("4XOZPPXG"),
+    loanTabView: sees("TV1M7XWP"),
+    loanDetailsView: sees("66NEFO0J"),
+    disbursementTabView: sees("3VJZ3DKS"),
+    disbursementUpload: changes("DISBUPLD"),
+    paymentAdd: changes("PAYADD01"),
+    paymentCorrect: changes("PAYROLL1"),
+    loanClose: changes("LOANCLOS"),
+    paymentEntry: changes("PAYADD01") || changes("LOANCLOS"),
+    loanNote: changes("66NEFO0J"),
+    grievanceTabView: sees("GRIEVNC1"),
+    grievanceEdit: changes("GRIEVNC1"),
+    chargeNow: changes("CHARGE01"),
+    todayEmiTabView: sees("JS55B2XW"),
+    overDewTabView: sees("N0UEATFY"),
+    collectionTabView: sees("E2VPNFMX"),
+    reportingTabView: sees("Q8VWM6XT"),
+    lspTabView: sees("LSPVIEW1"),
+    lspEdit: changes("LSPEDIT1"),
+    webhookTabView: sees("WEBHOOK1"),
+    employeeTabView: sees("ZND65G0H"),
+    addEmployeeTabView: sees("5VDYYIFJ"),
+    employeeEdit: changes("2KQGMEZO"),
+    privilegeTabView: sees("MJ7L3MGJ"),
   };
 };
 
 export default getPrivilegeList;
-

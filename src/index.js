@@ -10,7 +10,6 @@ import reportWebVitals from "./reportWebVitals";
 
 const root = createRoot(document.getElementById("root"));
 
-// HashRouter: the backend's payout e-mail links to "#/payoutrequest".
 root.render(
   <Suspense fallback={<Loader />}>
     <HashRouter>

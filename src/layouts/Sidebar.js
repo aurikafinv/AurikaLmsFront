@@ -5,44 +5,40 @@ import Logo from "./Logo";
 import getPrivilegeList from "../aurika/PrivilegeList";
 import { clearSession } from "../session";
 
-// In the order of the work: a customer is checked, gets the loan, pays it back.
 // Items are hidden without their privilege; an empty group is hidden.
 const navigation = [
   { title: "Dashboard", href: "/Dashboard", icon: "bi bi-speedometer2" },
   { title: "Customers", href: "/CustomerList", icon: "bi bi-people", privilegeKey: "customerTabView" },
-  {
-    group: "Credit",
-    icon: "bi bi-journal-check",
-    items: [
-      { title: "Credit Underwriting", href: "/CreditUnderwriting", icon: "bi bi-person-check", privilegeKey: "creditTabView" },
-      { title: "BRE Rules", href: "/BreRulesList", icon: "bi bi-clipboard-check", privilegeKey: "creditTabView" },
-      { title: "Soft Approvals", href: "/SoftApprovalList", icon: "bi bi-check2-square", privilegeKey: "creditTabView" },
-      { title: "BRE Scheduler", href: "/BreButton", icon: "bi bi-cpu", privilegeKey: "breButtonView" },
-      { title: "Rejected", href: "/RejectLoanList", icon: "bi bi-x-circle", privilegeKey: "rejectTabView" },
-      { title: "Blocked Areas", href: "/Blocked", icon: "bi bi-geo-alt", privilegeKey: "blockTabView" },
-    ],
-  },
   {
     group: "Loans",
     icon: "bi bi-cash-coin",
     items: [
       { title: "All Loans", href: "/LoanList", icon: "bi bi-cash", privilegeKey: "loanTabView" },
       { title: "Disbursement", href: "/DisbursementList", icon: "bi bi-bank", privilegeKey: "disbursementTabView" },
-      { title: "Payout Request", href: "/PayoutRequest", icon: "bi bi-wallet", privilegeKey: "payoutRequestTabView" },
-      { title: "Loan Products", href: "/ProductList", icon: "bi bi-box", privilegeKey: "productTabView" },
+      { title: "Upload Payout File", href: "/DisbursementUpload", icon: "bi bi-upload", privilegeKey: "disbursementUpload" },
     ],
   },
   {
     group: "EMI & Collection",
     icon: "bi bi-wallet2",
     items: [
-      { title: "Today EMI Schedule", href: "/TodayEmiSchedule", icon: "bi bi-calendar-check", privilegeKey: "todayEmiTabView" },
+      { title: "EMI Schedule", href: "/EmiSchedule", icon: "bi bi-calendar-check", privilegeKey: "todayEmiTabView" },
       { title: "Overdue", href: "/OverdueList", icon: "bi bi-exclamation-circle", privilegeKey: "overDewTabView" },
+      { title: "Record Payment", href: "/RecordPayment", icon: "bi bi-plus-circle", privilegeKey: "paymentEntry" },
+      { title: "Upload Payments", href: "/PaymentUpload", icon: "bi bi-upload", privilegeKey: "paymentAdd" },
       { title: "Collection", href: "/CollectionList", icon: "bi bi-collection", privilegeKey: "collectionTabView" },
-      { title: "Payment", href: "/Payment", icon: "bi bi-credit-card", privilegeKey: "paymentTabView" },
     ],
   },
+  { title: "Grievances", href: "/Grievances", icon: "bi bi-chat-left-text", privilegeKey: "grievanceTabView" },
   { title: "Reports", href: "/Reporting", icon: "bi bi-file-earmark-bar-graph", privilegeKey: "reportingTabView" },
+  {
+    group: "LSP",
+    icon: "bi bi-building",
+    items: [
+      { title: "LSPs", href: "/LspList", icon: "bi bi-buildings", privilegeKey: "lspTabView" },
+      { title: "Webhook Log", href: "/WebhookLog", icon: "bi bi-broadcast", privilegeKey: "webhookTabView" },
+    ],
+  },
   {
     group: "Settings",
     icon: "bi bi-gear",
@@ -58,10 +54,8 @@ const navigation = [
 const PARENT = {
   "/customerview": "/customerlist",
   "/loanview": "/loanlist",
-  "/disbursementview": "/disbursementlist",
-  "/ruleengine": "/creditunderwriting",
-  "/rejectsummary": "/rejectloanlist",
-  "/addproduct": "/productlist",
+  "/lspform": "/lsplist",
+  "/grievanceform": "/grievances",
   "/employeeview": "/employeelist",
 };
 

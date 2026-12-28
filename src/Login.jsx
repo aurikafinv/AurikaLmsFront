@@ -45,10 +45,10 @@ const Login = () => {
         <div>
           <span className="login-tag">NBFC Loan Management System</span>
           <h1>Run every loan from application to last EMI</h1>
-          <p>{brand.title} keeps your lending team on one page, from credit check to disbursal and collection.</p>
+          <p>{brand.title} keeps your lending team on one page, from disbursal to the last EMI.</p>
           <ul>
-            <li><i className="bi bi-speedometer2"></i> Credit checks with your own lending rules</li>
-            <li><i className="bi bi-bank"></i> Disbursals and payout approvals in one place</li>
+            <li><i className="bi bi-speedometer2"></i> Portfolio, overdue and collection figures of the day</li>
+            <li><i className="bi bi-bank"></i> Disbursals recorded from one payout file</li>
             <li><i className="bi bi-calendar-check"></i> EMIs, overdue loans and collections every day</li>
             <li><i className="bi bi-shield-lock"></i> Staff access by role</li>
           </ul>
