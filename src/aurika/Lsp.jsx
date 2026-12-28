@@ -45,12 +45,12 @@ export const LspList = () => {
       {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
       <div className="card"><div className="card-body"><div className="table-responsive">
         <table className="table table-sm table-hover align-middle">
-          <thead><tr><th>ID</th><th>Name</th><th>Code</th><th>Email</th><th>Phone</th><th>Overdue %/day</th><th>Penal %/day</th><th>Cap %</th><th>Added</th><th>Status</th>{can.lspEdit && <th>Action</th>}</tr></thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Code</th><th>Email</th><th>Phone</th><th>Overdue %/day</th><th>Penal %/day</th><th>Cap %</th><th>Bounce ₹</th><th>Added</th><th>Status</th>{can.lspEdit && <th>Action</th>}</tr></thead>
           <tbody>
             {lsps?.map((l) => (
               <tr key={l.id}>
                 <td>{l.id}</td><td className="fw-semibold">{l.name}</td><td>{l.userName}</td><td>{l.emailId || "-"}</td><td>{l.phoneNumber || "-"}</td>
-                <td>{l.overdueInterest ?? "-"}</td><td>{l.penalCharge ?? "-"}</td><td>{l.cappingPercentage ?? "-"}</td><td>{fmtDate(l.createDate)}</td>
+                <td>{l.overdueInterest ?? "-"}</td><td>{l.penalCharge ?? "-"}</td><td>{l.cappingPercentage ?? "-"}</td><td>{l.bounceCharge ?? "-"}</td><td>{fmtDate(l.createDate)}</td>
                 <td><span className={`badge ${l.isActive ? "bg-success" : "bg-secondary"}`}>{l.isActive ? "Active" : "Inactive"}</span></td>
                 {can.lspEdit && (
                   <td className="text-nowrap">
@@ -60,7 +60,7 @@ export const LspList = () => {
                 )}
               </tr>
             ))}
-            {!lsps?.length && !error && <tr><td colSpan={11} className="text-center text-muted py-4">{lsps ? "No LSP added yet" : "Loading…"}</td></tr>}
+            {!lsps?.length && !error && <tr><td colSpan={12} className="text-center text-muted py-4">{lsps ? "No LSP added yet" : "Loading…"}</td></tr>}
           </tbody>
         </table>
       </div></div></div>
@@ -74,9 +74,9 @@ const SECTIONS = [
   ["Contact person", [["spocName", "Name"], ["spocPhoneNumber", "Phone number", false, "tel"], ["spocEmail", "Email", false, "email"]]],
   ["Grievance officer", [["grievanceOfficerName", "Name"], ["grievanceOfficerPhone", "Phone number", false, "tel"], ["grievanceOfficerEmail", "Email", false, "email"]]],
   ["Charges", [["overdueInterest", "Overdue charge, % per day", false, "number"], ["penalCharge", "Penal charge, % per day", false, "number"],
-    ["cappingPercentage", "Cap, % of loan amount", false, "number"]]],
+    ["cappingPercentage", "Cap, % of loan amount", false, "number"], ["bounceCharge", "Bounce charge, ₹ per missed EMI, GST included", false, "number"]]],
 ];
-const NUMBERS = ["overdueInterest", "penalCharge", "cappingPercentage"];
+const NUMBERS = ["overdueInterest", "penalCharge", "cappingPercentage", "bounceCharge"];
 
 export const LspForm = () => {
   const id = useSearchParams()[0].get("id");

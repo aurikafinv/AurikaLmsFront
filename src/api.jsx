@@ -46,10 +46,14 @@ export const URL = {
   GRIEVANCE_UPDATE: api("/grievance/update"),
 
   OVERDUE_CHARGE: api("/emiCharges/overdueCharge"),
+  BOUNCE_CHARGE: api("/emiCharges/bounceCharge"),
   PENAL_CHARGE: api("/emiCharges/penalCharges"),
   CIBIL_PDF: api("/cibil/generate"),
   EXPERIAN_PDF: api("/experian/generate"),
 
+  CUSTOMER_DETAILS: api("/customer/details"),
+  CUSTOMER_IDENTITY: api("/customer/identity"),
+  CUSTOMER_UPDATE: api("/customer/update"),
   CUSTOMERS: api("/reporting/customer_summary"),
   LOANS: api("/reporting/loan_summary"),
   DISBURSALS: api("/reporting/filter"),

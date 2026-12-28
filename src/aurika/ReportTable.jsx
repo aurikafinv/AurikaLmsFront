@@ -29,9 +29,12 @@ const BADGE = {
   "part paid": "bg-warning", "sma-0": "bg-warning", "sma-1": "bg-warning", "sma-2": "bg-warning", foreclosed: "bg-primary", settled: "bg-primary",
 };
 
-const Cell = ({ column, value, can }) => {
+const Cell = ({ column, value, row, can }) => {
   if (value && column === "loan_id" && can.loanDetailsView) return <a href={`#/LoanView?loanId=${value}`}>{value}</a>;
   if (value && column === "customer_id" && can.customerDetailsView) return <a href={`#/CustomerView?customerId=${value}`}>{value}</a>;
+  if (value && row.customer_id && (column === "borrower_name" || column === "customer_name") && can.customerDetailsView) {
+    return <a href={`#/CustomerView?customerId=${row.customer_id}`}>{value}</a>;
+  }
   if (/status/.test(column) && typeof value === "string" && BADGE[value.toLowerCase()]) {
     return <span className={`badge ${BADGE[value.toLowerCase()]}`}>{value}</span>;
   }
@@ -142,7 +145,7 @@ const ReportTable = ({ report, fixed = NONE, initial = NONE, hide = [], action }
           {shown.length > 0 && <thead><tr>{shown.map((c) => <th key={c}>{label(c)}</th>)}{action && <th></th>}</tr></thead>}
           <tbody>
             {rows.map((row, i) => (
-              <tr key={row.id ?? `${asked.page}-${i}`}>{shown.map((c) => <td key={c}><Cell column={c} value={row[c]} can={can} /></td>)}{action && <td>{action(row)}</td>}</tr>
+              <tr key={row.id ?? `${asked.page}-${i}`}>{shown.map((c) => <td key={c}><Cell column={c} value={row[c]} row={row} can={can} /></td>)}{action && <td>{action(row)}</td>}</tr>
             ))}
             {!rows.length && !error && (
               <tr><td colSpan={shown.length + 1} className="text-center text-muted py-4">{loading ? "Loading…" : "Nothing found"}</td></tr>

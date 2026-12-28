@@ -20,7 +20,7 @@ const CUSTOMERS = { ...REPORT.customers, columns: ["customer_id", "borrower_name
 const LOANS = { ...REPORT.loans, columns: ["loan_id", "customer_id", "borrower_name", "application_id", "fintech_name", "loan_amount", "tenure", "roi", "repayment_type", "disbursed_date", "total_outstanding_amount", "dpd", "status"] };
 const PAYOUTS = { ...REPORT.disbursal, columns: ["loan_id", "customer_id", "borrower_name", "application_id", "fintech_name", "loan_amount", "disbursal_amt", "disbursal_date", "disbursal_utr", "status"] };
 const EMIS = { ...REPORT.fip, columns: ["loan_id", "customer_id", "borrower_name", "mobile_number", "fintech_name", "emi_number", "emi_date", "emi_amount", "pending_emi_amount", "dpd", "emi_status_value"] };
-const OVERDUE = { ...REPORT.overdue, columns: ["loan_id", "customer_id", "customer_name", "phone", "fintech_name", "due_date", "overdue_emis", "overdue_principal", "overdue_interest", "overdue_charge", "penal_charge", "overdue_amount", "dpd", "loan_class_status"] };
+const OVERDUE = { ...REPORT.overdue, columns: ["loan_id", "customer_id", "customer_name", "phone", "fintech_name", "due_date", "overdue_emis", "overdue_principal", "overdue_interest", "overdue_charge", "penal_charge", "bounce_charge", "overdue_amount", "dpd", "loan_class_status"] };
 const PAYMENTS = { ...REPORT.payments, columns: ["payment_id", "loan_id", "customer_id", "borrower_name", "fintech_name", "tran_date", "total_payment_amount", "total_principal_settled", "total_interest_settled", "total_fees_settled", "mode", "tran_id", "tran_type_status"] };
 
 export const CustomerList = () => <Page title="Customers" report={CUSTOMERS} />;
