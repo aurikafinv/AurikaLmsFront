@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import axiosInstance from "../request";
 import { URL } from "../api";
-import { download } from "../download";
+import { download, openFile } from "../download";
 import { serverMessage } from "../serverMessage";
 import getPrivilegeList from "./PrivilegeList";
 import ReportTable from "./ReportTable";
@@ -106,7 +106,7 @@ const PAN = ["name", "pan_number", "dob", "gender", "create_date"];
 const BUREAU = ["bureau", "score", "customer_name", "enquiry_id", "application_id", "report_date"];
 
 const TABS = [["personal", "Personal"], ["employment", "Employment"], ["address", "Address"], ["bank", "Bank"], ["kyc", "KYC"], ["bureau", "Underwriting"],
-  ["consents", "Consents"], ["loans", "Loans and SOA"], ["repayment", "Repayment"], ["activity", "Activity"]];
+  ["consents", "Consents"], ["loans", "Loans and SOA"], ["papers", "Signed Papers"], ["repayment", "Repayment"], ["activity", "Activity"]];
 const REPAYMENT = ["fip", "payments", "fee"];
 
 /** The customer's loans, the newest first and open; loanId opens that one instead. */
@@ -139,6 +139,61 @@ const Loans = ({ customerId, loanId }) => {
       )}
       {loanDetailsView ? <LoanDetail key={id} id={id} />
         : <Section title="Loans"><Table rows={rows} columns={["loan_id", "application_id", "loan_amount", "disbursed_date", "total_outstanding_amount", "status"]} /></Section>}
+    </>
+  );
+};
+
+const PAPERS = [["sanction_letter_id", "Sanction letter", "SanctionLetter"], ["kfs_id", "Key fact statement (KFS)", "KeyFactStatement"],
+  ["agreement_id", "Loan agreement", "LoanAgreement"]];
+
+/** The papers of each loan, the newest loan first. The NOC is made when it is asked for, and only for a closed loan. */
+const SignedPapers = ({ loans }) => {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { loanDetailsView } = getPrivilegeList();
+  const run = (work) => async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await work();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const papersOf = (loan) => [
+    ...PAPERS.map(([key, title, file]) => ({ title, file, url: loan[key] && `${URL.SIGNED_PAPER}/${loan[key]}`, none: "Not received yet" })),
+    ...(loanDetailsView ? [{ title: "NOC", file: "NOC", url: loan.closed && `${URL.NOC_PDF}/${loan.loan_id}`, none: "Available after the loan is closed" }] : []),
+  ];
+
+  if (!loans.length) return <Section title="Signed papers"><Nothing>No loan yet</Nothing></Section>;
+  return (
+    <>
+      {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+      {loans.map((loan) => (
+        <Section key={loan.loan_id} title={`Loan ${loan.loan_id}${loan.application_id ? ` · ${loan.application_id}` : ""}`}>
+          <div className="table-responsive"><table className="table table-sm align-middle mb-0">
+            <thead><tr><th>Document</th><th className="text-end">File</th></tr></thead>
+            <tbody>
+              {papersOf(loan).map(({ title, file, url, none }) => (
+                <tr key={title}>
+                  <td>{title}</td>
+                  <td className="text-end">
+                    {url ? (
+                      <div className="d-inline-flex gap-2">
+                        <button type="button" className="btn btn-sm btn-outline-primary" aria-label={`View ${title}`} disabled={busy} onClick={run(() => openFile(url))}>View</button>
+                        <button type="button" className="btn btn-sm btn-light" aria-label={`Download ${title}`} disabled={busy}
+                          onClick={run(() => download(url, undefined, `${file}-${loan.application_id || loan.loan_id}.pdf`))}>Download</button>
+                      </div>
+                    ) : <span className="text-muted">{none}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </Section>
+      ))}
     </>
   );
 };
@@ -236,6 +291,7 @@ const CustomerPage = ({ id, start, loanId }) => {
       )}
       {open === "consents" && <Section title="Consents"><Table rows={data.consents} columns={["consent", "given", "consent_date", "application_id", "ip_address", "device"]} none="No consent found" /></Section>}
       {open === "loans" && <Loans customerId={id} loanId={loanId} />}
+      {open === "papers" && <SignedPapers loans={data.signed_papers || []} />}
       {open === "repayment" && REPAYMENT.map((key) => (
         <Section key={key} title={REPORT[key].title}>
           <ReportTable report={{ ...REPORT[key], filters: [], choices: [], note: undefined }} fixed={{ customerId: id }} hide={[...ON_CUSTOMER, "id", "pin_code", "state_name"]} />

@@ -54,6 +54,7 @@ export const URL = {
   CUSTOMER_DETAILS: api("/customer/details"),
   CUSTOMER_IDENTITY: api("/customer/identity"),
   CUSTOMER_UPDATE: api("/customer/update"),
+  SIGNED_PAPER: api("/customer/signed-paper"),
   CUSTOMERS: api("/reporting/customer_summary"),
   LOANS: api("/reporting/loan_summary"),
   DISBURSALS: api("/reporting/filter"),
