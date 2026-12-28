@@ -1,109 +1,58 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Navbar,
-  Collapse,
-  Nav,
-  NavbarBrand,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
-  Dropdown,
-  Button,
-} from "reactstrap";
-import { ReactComponent as LogoWhite } from "../assets/images/logos/pedaylogowhite.svg";
-import user1 from "../assets/images/users/user1.jpg";
-import getPrivilegeList from "../peday/PrivilegeList";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button, Collapse, Dropdown, DropdownItem, DropdownMenu, DropdownToggle, Nav, Navbar, NavbarBrand } from "reactstrap";
+import brand from "../config/brand";
+import getPrivilegeList from "../aurika/PrivilegeList";
+import { clearSession } from "../session";
+import BackButton from "./BackButton";
+import GlobalSearch from "./GlobalSearch";
 
 const Header = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
   const navigate = useNavigate();
+  const atHome = useLocation().pathname.toLowerCase() === "/dashboard";
   const privilegeList = getPrivilegeList();
-
-  const toggle = () => setDropdownOpen((prevState) => !prevState);
-  const Handletoggle = () => setIsOpen(!isOpen);
-
-  const showMobilemenu = () => {
-    document.getElementById("sidebarArea").classList.toggle("showSidebar");
-  };
-
-   // Get username from localStorage
   const username = localStorage.getItem("username") || "User";
 
+  const showMobilemenu = () => document.getElementById("sidebarArea").classList.toggle("showSidebar");
   const handleLogout = () => {
-    localStorage.removeItem("authToken"); // or sessionStorage.removeItem("token");
-    navigate("/login");
+    clearSession();
+    navigate("/Login");
   };
 
   return (
     <Navbar color="primary" dark expand="md">
-      <div className="d-flex align-items-center">
-        <NavbarBrand href="/" className="d-lg-none">
-          <LogoWhite />
-        </NavbarBrand>
-        <Button
-          color="primary"
-          className="d-lg-none"
-          onClick={showMobilemenu}
-        >
+      <div className="d-flex align-items-center gap-2">
+        <Button color="primary" className="d-lg-none" onClick={showMobilemenu} aria-label="Menu">
           <i className="bi bi-list"></i>
         </Button>
+        {!atHome && <BackButton home="/Dashboard" />}
+        <NavbarBrand href="#/Dashboard" className="d-lg-none"><brand.Logo /></NavbarBrand>
       </div>
 
-      <div className="hstack gap-2">
-        <Button
-          color="primary"
-          size="sm"
-          className="d-sm-block d-md-none"
-          onClick={Handletoggle}
-        >
-          {isOpen ? (
-            <i className="bi bi-x"></i>
-          ) : (
-            <i className="bi bi-three-dots-vertical"></i>
-          )}
-        </Button>
-      </div>
+      <Button color="primary" size="sm" className="d-sm-block d-md-none" onClick={() => setIsOpen(!isOpen)} aria-label="More">
+        <i className={`bi ${isOpen ? "bi-x" : "bi-three-dots-vertical"}`}></i>
+      </Button>
 
       <Collapse navbar isOpen={isOpen}>
         <Nav className="me-auto" navbar></Nav>
-        <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-          <DropdownToggle color="primary">
-            <img
-              src={user1}
-              alt="profile"
-              className="rounded-circle"
-              width="30"
-            />
-          </DropdownToggle>
-          <DropdownMenu>
-            {/* <DropdownItem header>Info</DropdownItem> */}
+        <GlobalSearch />
+        <Dropdown isOpen={dropdownOpen} toggle={() => setDropdownOpen((open) => !open)}>
+          <DropdownToggle color="primary"><i className="bi bi-person-circle fs-4" aria-label="My account"></i></DropdownToggle>
+          <DropdownMenu end>
             <DropdownItem header>Hello, {username}</DropdownItem>
-            <DropdownItem>Edit Profile</DropdownItem>
             <DropdownItem divider />
-            {privilegeList.privilegeTabView && (
-            <DropdownItem onClick={() => navigate("/Privilege")}> <i className="bi bi-shield-lock me-2"></i> Privilege</DropdownItem>
-            )}
-             {privilegeList.addEmployeeTabView && (
-            <DropdownItem onClick={() => navigate("/employeeform")}><i className="bi bi-person-plus me-2"></i> Add Employee</DropdownItem>
-             )}
             {privilegeList.reportingTabView && (
-            <DropdownItem onClick={() => navigate("/reporting")}><i className="bi bi-file-earmark-text me-2"></i>Reporting</DropdownItem>
+              <DropdownItem onClick={() => navigate("/Reporting")}><i className="bi bi-file-earmark-bar-graph me-2"></i>Reports</DropdownItem>
             )}
-             {privilegeList.payoutRequestTabView && (
-             <DropdownItem onClick={() => navigate("/payoutrequest")}> <i className="bi bi-wallet2 me-2"></i>Payout Request</DropdownItem>
+            {privilegeList.privilegeTabView && (
+              <DropdownItem onClick={() => navigate("/Privilege")}><i className="bi bi-shield-lock me-2"></i>Privileges</DropdownItem>
             )}
-            {privilegeList.blockTabView && (
-            <DropdownItem onClick={() => navigate("/Blocked")}><i className="bi bi-geo-alt-fill me-2"></i> Blocked Areas </DropdownItem>
+            {privilegeList.addEmployeeTabView && (
+              <DropdownItem onClick={() => navigate("/EmployeeForm")}><i className="bi bi-person-plus me-2"></i>Add Employee</DropdownItem>
             )}
-            {privilegeList.breButtonView && (
-            <DropdownItem onClick={() => navigate("/BreButton")}><i className="bi bi-cpu-fill me-2"></i> Rule Engine </DropdownItem>
-            )}
-
-             <DropdownItem divider />
-             
-            <DropdownItem onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Logout</DropdownItem>
+            <DropdownItem onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Log out</DropdownItem>
           </DropdownMenu>
         </Dropdown>
       </Collapse>

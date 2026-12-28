@@ -1,12 +1,10 @@
-import { ReactComponent as LogoDark } from "../assets/images/logos/pedaylogo.svg";
 import { Link } from "react-router-dom";
+import brand from "../config/brand";
 
-const Logo = () => {
-  return (
-    <Link to="/">
-      <LogoDark />
-    </Link>
-  );
-};
+const Logo = () => (
+  <Link to="/">
+    <brand.Logo />
+  </Link>
+);
 
 export default Logo;

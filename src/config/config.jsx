@@ -1,52 +1,15 @@
-// // const hostname = window.location.hostname;
-
-// // const CONFIG_MAP = {
-// //   "localhost": {
-// //     ENV_LABEL: "local",
-// //     API_BASE_URL: "http://localhost:8095",
-// //   },
-
-// // };
-
-// // const config = CONFIG_MAP[hostname] || {
-// //   ENV_LABEL: "local",
-// //   API_BASE_URL: "http://13.203.130.234:8095",
-// // };
-
-// // export default config;
-
-// const config = {
-//   // API_BASE_URL: "http://13.203.130.234:8095", // live backend
-//   // API_BASE_URL: "https://api.peday.money", // live backend
-// API_BASE_URL: "http://127.0.0.1:8095",   // localhost ke liye
-// };
-
-// export default config;
-
-
-// config.js
-
-
-const hostname = window.location.hostname;
-
-const CONFIG_MAP = {
-  "localhost": {
-    ENV_LABEL: "local",
-    API_BASE_URL: "http://localhost:8095",  // local backend
-  },
-  "13.126.110.172": {
-    ENV_LABEL: "aws-server",
-    API_BASE_URL: "http://13.203.130.234:8095", // AWS backend
-  },
-  "lms.peday.money": {
-    ENV_LABEL: "prod",
-    API_BASE_URL: "https://api.peday.money", // production backend start
-  }
+// Backend address. REACT_APP_API_BASE_URL (see .env.example) wins; without it the address is chosen by
+// the host the panel is opened on, and any other host uses the local backend.
+const BACKENDS = {
+  "13.126.110.172": "http://13.203.130.234:8095", // AWS server
+  // Live server addresses, not branding: change them only when the domain itself has moved.
+  "lms.peday.money": "https://api.peday.money",
 };
 
-const config = CONFIG_MAP[hostname] || {
-  ENV_LABEL: "default",
-  API_BASE_URL: "http://localhost:8095"
+const fromEnv = (process.env.REACT_APP_API_BASE_URL || "").trim().replace(/\/+$/, "");
+
+const config = {
+  API_BASE_URL: fromEnv || BACKENDS[window.location.hostname] || "http://localhost:8095",
 };
 
 export default config;

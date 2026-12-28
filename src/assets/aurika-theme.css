@@ -1,0 +1,191 @@
+/*
+ * Aurika look, on top of modern.css. Colours are the two colours of the logo: navy leads (menu,
+ * buttons, links), gold is the accent. Everything here reads CSS variables.
+ */
+:root {
+  --lms-accent: #d6a44e;            /* gold of the logo */
+  --lms-ink: #0b2644;               /* navy of the logo */
+  --lms-bg: #f5f6fc;
+  --lms-border: #e3e5f1;
+  --lms-text: #1b1d2e;
+  --lms-muted: #646a80;
+  --lms-radius: 12px;
+  --lms-shadow: 0 1px 2px rgba(11, 38, 68, 0.05), 0 8px 20px rgba(11, 38, 68, 0.06);
+  --lms-soft: rgba(var(--bs-primary-rgb), 0.08);
+  --bs-body-font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-link-color: var(--bs-primary);
+  --bs-link-hover-color: var(--bs-primary);
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  font-size: 0.925rem;
+  line-height: 1.5;
+  color: var(--lms-text);
+}
+
+/* ---------- type ---------- */
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .modal-title, .card-title {
+  font-family: "Mukta", "IBM Plex Sans", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--lms-ink);
+}
+h3, .h3 { font-size: 1.5rem; }
+h4, .h4 { font-size: 1.3rem; }
+h5, .h5 { font-size: 1.12rem; }
+h6, .h6 { font-family: var(--bs-body-font-family); font-weight: 600; font-size: 0.86rem; color: var(--lms-muted); }
+/* Small section labels were shouted in capitals; sentence case reads faster. */
+h6.text-uppercase, .section-label { text-transform: none !important; letter-spacing: 0 !important; }
+/* Figures line up in every table and money field. */
+table, .table, input[type="number"], .form-control, .badge, .sb-count { font-variant-numeric: tabular-nums; }
+label, .form-label { font-weight: 500; color: #3a3f55; font-size: 0.86rem; }
+
+/* ---------- menu ---------- */
+.sb-head { padding: 18px 20px 16px; }
+.sb-link, .sb-group-btn { font-size: 0.9rem; border-radius: 9px; }
+.sb-group-btn { color: var(--lms-ink); }
+.sb-link.active {
+  background: var(--lms-soft);
+  color: var(--bs-primary);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--lms-accent);       /* the marker: the page you are on */
+}
+.sb-sub.active { box-shadow: none; }
+.sb-sub.active::before { background: var(--lms-accent); width: 3px; }
+.sb-group-btn.has-active, .sb-group-btn.has-active > i:first-child { color: var(--bs-primary); }
+.sb-avatar { background: var(--bs-primary); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--lms-accent); }
+.sb-badge { color: #6b4c0f; background: #f8ecd6; }
+
+/* ---------- buttons ---------- */
+.btn { font-weight: 600; border-radius: 9px; letter-spacing: 0; }
+.btn-sm { border-radius: 8px; }
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bs-primary) 86%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-primary) 86%, #000);
+  --bs-btn-active-bg: color-mix(in srgb, var(--bs-primary) 78%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--bs-primary) 78%, #000);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-primary);
+  --bs-btn-border-color: rgba(var(--bs-primary-rgb), 0.45);
+  --bs-btn-hover-bg: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-bg: var(--bs-primary);
+}
+/* Gold is kept for the one action that matters most on a screen. */
+.btn-warning {
+  --bs-btn-bg: var(--lms-accent);
+  --bs-btn-border-color: var(--lms-accent);
+  --bs-btn-color: #2a1400;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--lms-accent) 88%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--lms-accent) 88%, #000);
+  --bs-btn-hover-color: #2a1400;
+}
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .sb-link:focus-visible, .sb-group-btn:focus-visible {
+  outline: 2px solid var(--lms-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- forms ---------- */
+.form-control, .form-select { border-color: #d5d8e6; border-radius: 9px; font-size: 0.9rem; }
+.form-control:focus, .form-select:focus { border-color: var(--bs-primary); box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.14); }
+.form-check-input:checked { background-color: var(--bs-primary); border-color: var(--bs-primary); }
+
+/* ---------- cards and tables ---------- */
+.card { border: 1px solid var(--lms-border); border-radius: var(--lms-radius); box-shadow: var(--lms-shadow); }
+.table { font-size: 0.875rem; color: var(--lms-text); }
+.table > thead > tr > th {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #4a4f66;
+  background: #f1f3f7;
+  border-bottom: 1px solid var(--lms-border);
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* The old black table heads become the calm tinted head used everywhere else. */
+.table-dark, .table > thead.table-dark > tr > th {
+  --bs-table-bg: #f1f3f7;
+  --bs-table-color: #4a4f66;
+  --bs-table-border-color: var(--lms-border);
+  background: #f1f3f7;
+  color: #4a4f66;
+}
+.table > tbody > tr:hover > * { background: rgba(var(--bs-primary-rgb), 0.035); }
+.table td, .table th { vertical-align: middle; }
+
+/* ---------- small things ---------- */
+.badge { font-weight: 600; border-radius: 6px; }
+.text-primary { color: var(--bs-primary) !important; }
+a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.nav-tabs .nav-link.active, .nav-pills .nav-link.active { font-weight: 600; }
+.nav-tabs .nav-link.active { color: var(--bs-primary); border-bottom-color: var(--lms-accent); }
+.page-link { color: var(--bs-primary); }
+.page-item.active .page-link { background: var(--bs-primary); border-color: var(--bs-primary); }
+.alert { border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* The login page's headline sits on the blue panel: white, not the heading colour above. */
+.login-brand h1, .login-brand h2 { color: #fff; }
+
+/*
+ * Plain look (asked for by the owner): one deep blue and greys, thin lines, square corners. No shadows,
+ * gradients, coloured tiles or moving cards. Red, amber and green only where they carry a meaning.
+ */
+:root {
+  --lms-ink: #1c2033; --lms-bg: #f5f6f8; --lms-border: #dcdfe6; --lms-text: #1f2430; --lms-muted: #5b6272;
+  --lms-radius: 4px; --lms-shadow: none; --lms-soft: rgba(var(--bs-primary-rgb), 0.07);
+}
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .modal-title, .card-title { font-family: var(--bs-body-font-family); font-weight: 600; letter-spacing: 0; }
+.page-title, .wrapper h3, .wrapper .h3 { font-size: 1.3rem; font-weight: 600; }
+.card, .kpi, .stat-card, .business-card, .choice-card, .role-card, .nbfc-card, .api-section, .login-card, .users-table, .audit-table, .audit-filters,
+.bre-rule, .perm-group, .setup-strip, .alert, .dropdown-menu, .table-responsive, .wrapper .table-responsive:not(.users-table):not(.audit-table),
+.modal-content, .login-popup-card, .login-aurika .login-card { border-radius: 4px !important; box-shadow: none !important; }
+.modal-content, .dropdown-menu { border: 1px solid #c9cdd7; }
+.btn, .btn-sm, .form-control, .form-select, .sb-link, .sb-group-btn, .dropdown-item, .attention, .perm-user, .perm-seg, .perm-seg-btn, .badge, .sb-badge,
+.nav-tabs .nav-link, .nav-pills .nav-link, .btn-group.flex-wrap > .btn, .status-pill, .setup-chip, .perm-chip, .choice-icon, .role-icon, .bre-prio,
+.bre-trace, .log-pre, .contentArea > .navbar .btn-primary, .login-aurika .login-brand-logo .logo-pill, .nbfc-logo, .report-bar, .report-bar > div { border-radius: 4px !important; }
+.table > thead > tr > th:first-child, .table > thead > tr > th:last-child { border-radius: 0; }
+.stat-card:hover, .kpi.clickable:hover, .nbfc-card:hover { transform: none; box-shadow: none; border-color: var(--bs-primary); }
+.btn { font-weight: 500; }
+.sb-count { display: none; }
+.sb-avatar { box-shadow: none; }
+.sb-link.active { box-shadow: inset 3px 0 0 var(--bs-primary); }
+.sb-sub.active { box-shadow: none; }
+.sb-sub.active::before { background: var(--bs-primary); }
+.nav-tabs .nav-link.active { border-bottom-color: var(--bs-primary); }
+.table > thead > tr > th, .table thead.table-dark th, .table .table-dark th { background: #f1f2f5 !important; color: #3f4554 !important; }
+
+/* figures */
+.kpi { padding: 14px 16px; align-items: flex-start; }
+.users-table.dash-table table { min-width: 560px; }
+.dash-table .table > :not(caption) > * > * { padding-left: 8px; padding-right: 8px; }
+.kpi-label { font-size: 0.84rem; }
+.kpi-value, .dash .kpi-value, .stat-card .stat-value { font-size: 1.35rem; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.kpi-hint { font-size: 0.78rem; }
+.kpi-icon.sm { width: 22px; height: 22px; background: none; font-size: 1rem; }
+.tone-info, .tone-primary { color: var(--lms-muted); }
+
+/* states: a light tint with dark text, not a bright block */
+.badge.bg-success { background: #e4f1e9 !important; color: #17593a !important; }
+.badge.bg-danger { background: #f9e5e3 !important; color: #8f1d16 !important; }
+.badge.bg-warning { background: #fbeed5 !important; color: #7a4a00 !important; }
+.badge.bg-info { background: #e3edf6 !important; color: #1f4c73 !important; }
+.badge.bg-primary { background: #e2e8f0 !important; color: #0b2644 !important; }
+.badge.bg-secondary, .badge.bg-dark { background: #e9ebef !important; color: #3f4554 !important; }
+
+/* login: one flat colour */
+.login-brand, .login-aurika .login-brand { background: #0b2644; }
+.login-tag, .login-aurika .login-brand li i { color: #e3be7c; }

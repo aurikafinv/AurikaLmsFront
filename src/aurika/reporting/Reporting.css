@@ -1,0 +1,184 @@
+/* Aurika reports page: header and one card for each report. */
+.rp-page {
+  --rp-primary: #0b2644;
+  --rp-primary-soft: rgba(11, 38, 68, 0.1);
+  --rp-text: #32325d;
+  --rp-muted: #8898aa;
+  --rp-border: #e9ecef;
+  --rp-bg: #f4f6fb;
+  background: var(--rp-bg);
+  min-height: calc(100vh - 80px);
+  padding: 24px 0 40px;
+}
+
+/* ---------------------------------------------------------------- header */
+.rp-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b2644;
+  color: #fff;
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 30px rgba(11, 38, 68, 0.25);
+}
+.rp-header > div:first-child {
+  min-width: 0;
+}
+.rp-header h1 {
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+}
+.rp-header p {
+  margin: 4px 0 0;
+  opacity: 0.85;
+  font-size: 0.9rem;
+}
+.rp-icon {
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--rp-c, var(--rp-primary));
+  background: #eef1fb; /* older browsers */
+  background: color-mix(in srgb, var(--rp-c, #0b2644) 12%, #fff);
+}
+.rp-item-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ---------------------------------------------------------------- content */
+.rp-content {
+  background: #fff;
+  border: 1px solid var(--rp-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(50, 50, 93, 0.06);
+  min-width: 0;
+}
+.rp-content-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--rp-border);
+}
+.rp-content-head .rp-icon {
+  flex-basis: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  color: #fff;
+  background: var(--rp-c, var(--rp-primary));
+}
+.rp-content-head h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--rp-text);
+  margin: 0;
+}
+.rp-content-head p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--rp-muted);
+}
+.rp-content-body {
+  padding: 20px 22px 24px;
+  overflow-x: auto;
+}
+
+/* overview cards shown before a report is picked */
+.rp-grid-intro {
+  font-size: 0.9rem;
+  color: var(--rp-muted);
+  margin-bottom: 16px;
+}
+.rp-grid-section {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rp-muted);
+  margin: 18px 0 10px;
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.rp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid var(--rp-border);
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+.rp-card:hover {
+  border-color: #c9d1f5;
+  border-color: color-mix(in srgb, var(--rp-c, #0b2644) 40%, #fff);
+  box-shadow: 0 8px 22px rgba(50, 50, 93, 0.1);
+}
+.rp-card-top {
+  display: flex;
+  gap: 12px;
+}
+.rp-card-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 10px;
+  margin-top: auto;
+}
+.rp-card-form .rp-wide {
+  grid-column: 1 / -1;
+}
+.rp-card-form label {
+  font-size: 0.72rem;
+  color: var(--rp-muted);
+  margin-bottom: 2px;
+}
+.rp-card-actions {
+  display: flex;
+  gap: 8px;
+}
+.rp-card .rp-item-title {
+  margin-bottom: 4px;
+}
+.rp-card .rp-card-sub {
+  font-size: 0.76rem;
+  color: var(--rp-muted);
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------- small screens */
+@media (max-width: 575px) {
+  .rp-page {
+    padding-top: 16px;
+  }
+  .rp-header {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .rp-header h1 {
+    font-size: 1.3rem;
+  }
+  .rp-content-head,
+  .rp-content-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .rp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

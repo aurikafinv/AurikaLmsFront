@@ -1,16 +1,18 @@
 /*******************/
 // Theme Fonts
 /********************/
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;600;700&display=swap");
-$font-family-sans-serif: "Nunito", sans-serif;
+// Aurika type: IBM Plex Sans for the interface (clear at small sizes, even-width figures for ledgers),
+// Mukta for page titles. Both are loaded in public/index.html.
+$font-family-sans-serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+$headings-font-family: "Mukta", "IBM Plex Sans", system-ui, sans-serif;
 /*******************/
 // Theme Colors
 /********************/
-$primary: #2962ff;
-$info: #3699ff;
-$danger: #f64e60;
-$success: #0bb7af;
-$warning: #ee9d01;
+$primary: #0b2644;   // navy of the logo
+$info: #2a6496;
+$danger: #b3261e;
+$success: #1e7145;
+$warning: #d6a44e;   // gold of the logo
 $dark: #343a40;
 $light: #eaf2fb;
 $secondary: #35363b;
@@ -24,10 +26,10 @@ $theme-colors: (
   "danger": $danger,
   "light": $light,
   "dark": $dark,
-  "light-primary": #d6e4f3,
+  "light-primary": #e2e8f0,
   "light-success": #d5f3f2,
   "light-info": #d3edfa,
-  "light-warning": #f8ecdc,
+  "light-warning": #f8ecd6,
   "light-danger": #f8dddd,
 );
 // scss-docs-start gray-color-variables

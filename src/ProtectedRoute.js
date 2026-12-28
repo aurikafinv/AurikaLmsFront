@@ -1,14 +1,11 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import getPrivilegeList from "./peday/PrivilegeList";
+import getPrivilegeList from "./aurika/PrivilegeList";
+import { isLoggedIn } from "./session";
 
 const ProtectedRoute = ({ element, privilegeKey }) => {
-  const token = localStorage.getItem("authToken"); // check login
-  const privilege = getPrivilegeList();
-
-  if (!token) return <Navigate to="/Login" replace />; // not logged in
-  if (privilegeKey && !privilege[privilegeKey]) return <Navigate to="/" replace />; // no privilege
-
+  if (!isLoggedIn()) return <Navigate to="/Login" replace />;
+  if (privilegeKey && !getPrivilegeList()[privilegeKey]) return <Navigate to="/Dashboard" replace />;
   return element;
 };
 

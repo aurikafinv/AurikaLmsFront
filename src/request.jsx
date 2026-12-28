@@ -1,53 +1,26 @@
 import axios from "axios";
+import { clearSession } from "./session";
 
-const axiosInstance = axios.create({
-  headers: {
-    "Content-Type": "application/json",
-  },
+// The one API client: adds the login token, keeps the renewed one, and ends the session on a 401.
+const axiosInstance = axios.create({ headers: { "Content-Type": "application/json" } });
+
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("authToken");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
-
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-
-  },
-  (error) => Promise.reject(error)
-);
-
 
 axiosInstance.interceptors.response.use(
   (response) => {
     const newToken = response.headers["x-new-token"];
-    if (newToken) {
-      localStorage.setItem("authToken", newToken);
-    }
+    // Not after a logout: an answer still on its way would log the person in again.
+    if (newToken && localStorage.getItem("authToken")) localStorage.setItem("authToken", newToken);
     return response;
   },
-
   (error) => {
-  if (
-    error.response &&
-    (
-      (error.response.status === 401 &&
-        (error.response.data?.message?.toLowerCase() === "invalid or expired token") ||
-      error.response.data?.error?.toLowerCase() === "unauthorized" )
-      
-    )
-  ) {
-      localStorage.removeItem("authToken");
-      localStorage.removeItem("user_id");
-      localStorage.removeItem("privilege");
-      localStorage.removeItem("user_name");
-
-      // Optional: Clear cookies or session flags
-      document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      sessionStorage.setItem("logout", "true");
-
-      window.location.href = "/login";
+    if (error.response?.status === 401) {
+      clearSession();
+      window.location.hash = "#/Login";
     }
     return Promise.reject(error);
   }
